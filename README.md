@@ -26,6 +26,7 @@ Routes intentionally stay thin. FastAPI dependencies create repositories and ser
 - Pydantic Settings centralizes environment configuration and builds the PostgreSQL async DSN from discrete variables.
 - Alembic uses an async migration environment that reads the same application settings.
 - Password hashing uses `pwdlib` with the recommended Argon2-based configuration.
+- Models can opt into `PropertiesMixin` for a PostgreSQL `JSONB` `properties` column, useful for flexible future attributes that do not deserve first-class columns yet.
 
 ## Quick Start
 
@@ -77,6 +78,12 @@ The app uses PostgreSQL through `postgresql+asyncpg`.
 - `AsyncSessionLocal` via `async_sessionmaker`
 - `get_db_session()` FastAPI dependency
 - graceful engine disposal during shutdown
+
+`app/database/base.py` also provides reusable model mixins:
+
+- `UUIDPrimaryKeyMixin`
+- `TimestampMixin`
+- `PropertiesMixin`, which adds a mutable JSONB `properties` column with a `{}` default
 
 `app/database/init_db.py` exists for local experiments only. Prefer Alembic migrations for real environments.
 
