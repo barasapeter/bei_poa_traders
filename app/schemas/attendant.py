@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from app.models.attendant import AttendantRole
 
@@ -17,11 +17,12 @@ class AttendantBase(BaseModel):
 
 
 class AttendantCreate(AttendantBase):
-    pass
+    password: SecretStr = Field(min_length=8, max_length=128)
 
 
 class AttendantUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
+    password: SecretStr | None = Field(default=None, min_length=8, max_length=128)
     id_number: str | None = Field(default=None, min_length=1, max_length=64)
     id_image_url: str | None = Field(default=None, max_length=2048)
     avatar_image_url: str | None = Field(default=None, max_length=2048)

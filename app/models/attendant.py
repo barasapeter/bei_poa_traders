@@ -27,6 +27,7 @@ class Attendant(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
     id_number: Mapped[str] = mapped_column(
         String(64), unique=True, index=True, nullable=False
     )
+    hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     id_image_url: Mapped[str | None] = mapped_column(String(2048))
     avatar_image_url: Mapped[str | None] = mapped_column(String(2048))
     role: Mapped[AttendantRole] = mapped_column(

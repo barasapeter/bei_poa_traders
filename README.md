@@ -1,5 +1,5 @@
 # Bei Poa Traders API
-
+Use `pwdlib[argon2]`
 A production-ready FastAPI scaffold using Python 3.13+, FastAPI, SQLAlchemy 2.x async ORM, PostgreSQL, Pydantic v2, Alembic, Uvicorn, and AsyncPG.
 
 ## Architecture
