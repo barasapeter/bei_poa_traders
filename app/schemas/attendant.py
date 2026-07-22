@@ -33,7 +33,7 @@ class AttendantUpdate(BaseModel):
 class AttendantRead(AttendantBase):
     model_config = ConfigDict(from_attributes=True)
 
-    id: UUID
+    uuid: UUID
     created_at: datetime
     updated_at: datetime
 

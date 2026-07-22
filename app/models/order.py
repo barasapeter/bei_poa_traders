@@ -32,14 +32,14 @@ class Order(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
     )
 
     customer_uuid: Mapped[UUID] = mapped_column(
-        ForeignKey("customers.id", ondelete="RESTRICT"), nullable=False
+        ForeignKey("customers.uuid", ondelete="RESTRICT"), nullable=False
     )
     attendant_uuid: Mapped[UUID] = mapped_column(
-        ForeignKey("attendants.id", ondelete="RESTRICT"), nullable=False
+        ForeignKey("attendants.uuid", ondelete="RESTRICT"), nullable=False
     )
     basket_uuid: Mapped[UUID | None] = mapped_column(
         ForeignKey(
-            "baskets.id",
+            "baskets.uuid",
             ondelete="SET NULL",
             use_alter=True,
             name="fk_orders_basket_uuid",

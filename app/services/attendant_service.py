@@ -75,7 +75,7 @@ class AttendantService:
 
         request.session.clear()
 
-        request.session["attendant_id"] = str(attendant.id)
+        request.session["attendant_id"] = str(attendant.uuid)
         request.session["attendant_name"] = attendant.name
         request.session["expires_at"] = self._generate_session_expiry()
 

@@ -6,6 +6,8 @@ from app import templates
 from app.api.v1.dependencies.services import get_attendant_service
 from app.services.attendant_service import AttendantService
 
+from app.models.attendant import AttendantRole
+
 router = APIRouter()
 
 
@@ -31,8 +33,53 @@ async def dashboard(
         request=request,
         name="dashboard.html",
         context={
-            "role": attendant.role,
+            "role": attendant.role.value,
             "attendant": attendant,
+        },
+    )
+
+
+@router.get("/cashiers")
+async def cashiers(
+    request: Request,
+    service: AttendantService = Depends(get_attendant_service),
+):
+    attendant = await ensure_login(request=request, service=service)
+    if attendant is None:
+        return RedirectResponse(url="/")
+
+    if attendant.role != AttendantRole.ADMIN:
+        return RedirectResponse(url="/dashboard", status_code=403)
+
+    
+
+    return templates.TemplateResponse(
+        request=request,
+        name="cashiers.html",
+        context={
+            "role": attendant.role.value,
+            "attendant": attendant.uuid,
+        },
+    )
+
+@router.get("/cashiers/create")
+async def cashiers_create(
+    request: Request,
+    service: AttendantService = Depends(get_attendant_service),
+):
+    attendant = await ensure_login(request=request, service=service)
+    if attendant is None:
+        return RedirectResponse(url="/")
+
+    if attendant.role != AttendantRole.ADMIN:
+        return RedirectResponse(url="/dashboard", status_code=403)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="create_cashier.html",
+        context={
+            "role": attendant.role.value,
+            "admin_uuid": str(attendant.uuid),
         },
     )
 

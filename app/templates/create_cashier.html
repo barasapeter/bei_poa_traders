@@ -1,0 +1,101 @@
+<!-- /templates/create_cashier.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · Create Cashier</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>" />
+    <link rel="stylesheet" href="/static/styles/create_cashier.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-left">
+            <div class="brand">
+                <i class="fas fa-cubes"></i>
+                <span>Bei Poa Traders</span>
+            </div>
+            <div class="tagline">
+                <i class="fas fa-user-plus"></i> Create cashier account
+            </div>
+            <div class="illustration">
+                <i class="fas fa-user-tie"></i> <i class="fas fa-user-plus"></i> <i class="fas fa-key"></i>
+            </div>
+        </div>
+        <div class="login-right">
+            <div class="header">
+                <h3>Cashier Details</h3>
+                <p>Fill in the cashier's information</p>
+            </div>
+            <form id="createCashierForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="idNumber">ID Number *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="idNumber" placeholder="Enter ID number" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="name" placeholder="Enter full name" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="mainPhone">Main Phone</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-phone"></i>
+                        <input type="text" id="mainPhone" placeholder="Enter main phone" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="otherPhone">Other Phone</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-phone-alt"></i>
+                        <input type="text" id="otherPhone" placeholder="Enter other phone" />
+                    </div>
+                </div>
+                <div class="form-group password-display">
+                    <label>Temporary Password</label>
+                    <div class="input-wrap password-display-wrap">
+                        <i class="fas fa-key"></i>
+                        <input type="text" id="tempPassword" value="Loading..." readonly disabled />
+                        <button type="button" class="copy-btn" id="copyBtn" aria-label="Copy password">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button type="button" class="regenerate-btn" id="regenerateBtn" aria-label="Regenerate password">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <small class="hint">Auto-generated temporary password</small>
+                </div>
+                <button type="submit" class="login-btn" id="submitBtn">
+                    <i class="fas fa-user-plus"></i> Create Cashier Account
+                </button>
+                <div class="error-container">
+                    <div class="error-box" id="errorBox">
+                        <i class="fas fa-circle-exclamation"></i>
+                        <span id="errorMessage">Error message</span>
+                    </div>
+                </div>
+                <div class="success-container">
+                    <div class="success-box" id="successBox">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="successMessage">Cashier created successfully!</span>
+                    </div>
+                </div>
+            </form>
+            <div class="footer-note">
+                <i class="fas fa-shield"></i> Temporary password will be sent to the cashier
+            </div>
+        </div>
+    </div>
+    <script>
+        // Pass admin_uid from template context
+        window.ADMIN_UID = "{{ admin_uuid }}";
+    </script>
+    <script src="/static/scripts/create_cashier.js"></script>
+</body>
+</html>

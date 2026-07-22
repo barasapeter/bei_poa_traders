@@ -440,7 +440,6 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 1.2rem 1.5rem;
-    border-bottom: 1px solid #edf2f7;
 }
 .card-header h3 {
     font-size: 1rem;

@@ -24,10 +24,10 @@ class Item(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
     )
 
     shop_uuid: Mapped[UUID] = mapped_column(
-        ForeignKey("shops.id", ondelete="RESTRICT"), nullable=False
+        ForeignKey("shops.uuid", ondelete="RESTRICT"), nullable=False
     )
     attendant_uuid: Mapped[UUID] = mapped_column(
-        ForeignKey("attendants.id", ondelete="RESTRICT"), nullable=False
+        ForeignKey("attendants.uuid", ondelete="RESTRICT"), nullable=False
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
