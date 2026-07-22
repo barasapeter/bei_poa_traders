@@ -206,6 +206,7 @@ body {
     transition: background 0.2s, border-color 0.2s;
     font-family: inherit;
     white-space: nowrap;
+    max-width: fit-content;
 }
 .logout-btn:hover {
     background: rgba(255, 77, 77, 0.15);
