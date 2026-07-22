@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from app.models.customer import Customer
 
 
-class OrderStage(str, enum.Enum):
+class OrderStage(str, enum.StrEnum):
     PLACED = "placed"
     PAID = "paid"
     SHIPPED = "shipped"
@@ -39,7 +39,10 @@ class Order(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
     )
     basket_uuid: Mapped[UUID | None] = mapped_column(
         ForeignKey(
-            "baskets.uuid", ondelete="SET NULL", use_alter=True, name="fk_orders_basket_uuid"
+            "baskets.uuid",
+            ondelete="SET NULL",
+            use_alter=True,
+            name="fk_orders_basket_uuid",
         ),
         unique=True,
     )
@@ -50,7 +53,9 @@ class Order(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
 
     customer: Mapped[Customer] = relationship(back_populates="orders")
     attendant: Mapped[Attendant] = relationship(back_populates="orders")
-    basket: Mapped[Basket | None] = relationship(foreign_keys=[basket_uuid], post_update=True)
+    basket: Mapped[Basket | None] = relationship(
+        foreign_keys=[basket_uuid], post_update=True
+    )
     basket_entries: Mapped[list[Basket]] = relationship(
         back_populates="order", foreign_keys="Basket.order_uuid"
     )

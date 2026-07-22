@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from app.models.shop import Shop
 
 
-class AttendantRole(str, enum.Enum):
+class AttendantRole(str, enum.StrEnum):
     ADMIN = "admin"
     CASHIER = "cashier"
 
