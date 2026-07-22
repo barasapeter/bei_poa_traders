@@ -9,7 +9,7 @@ router = APIRouter()
 async def index(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="index.html",
+        name="login.html",
         context={
             "name": "App"
         }

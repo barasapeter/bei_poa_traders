@@ -1,8 +1,10 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.api.router import api_router
@@ -12,12 +14,7 @@ from app.core.logging import configure_logging, get_logger
 from app.database.init_db import init_db
 from app.database.session import dispose_engine
 from app.middleware.request_id import RequestIdMiddleware
-
 from app.web.router import web_v1_router
-from fastapi.templating import Jinja2Templates
-from fastapi.staticfiles import StaticFiles
-
-from pathlib import Path
 
 logger = get_logger(__name__)
 
