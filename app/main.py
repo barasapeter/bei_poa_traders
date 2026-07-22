@@ -10,6 +10,7 @@ from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.database.session import dispose_engine
 from app.middleware.request_id import RequestIdMiddleware
+from app.database.init_db import init_db
 
 logger = get_logger(__name__)
 
@@ -18,6 +19,7 @@ logger = get_logger(__name__)
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging()
     logger.info("Starting %s in %s mode", settings.app_name, settings.app_env)
+    await init_db()
     yield
     await dispose_engine()
     logger.info("Stopped %s", settings.app_name)

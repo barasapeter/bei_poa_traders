@@ -1,3 +1,4 @@
+# init_db.py
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.database.base import Base
