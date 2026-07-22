@@ -113,48 +113,158 @@
         }
     }
 
-    function restoreActiveLink() {
-        const storedHref = getStoredActiveLink();
-        if (!storedHref) {
-            const firstLink = document.querySelector('.sidebar-nav a');
-            if (firstLink) {
-                setActiveLink(firstLink);
-            }
-            return;
-        }
-
+    function getCurrentPathMatch() {
+        const currentPath = window.location.pathname;
         const navLinks = document.querySelectorAll('.sidebar-nav a');
-        let found = false;
+        let bestMatch = null;
+        let bestMatchLength = 0;
         
         navLinks.forEach(link => {
             const href = link.getAttribute('href');
-            if (href === storedHref) {
-                setActiveLink(link);
-                found = true;
+            if (href && href !== '#') {
+                // Exact match
+                if (currentPath === href) {
+                    bestMatch = link;
+                    bestMatchLength = href.length;
+                    return;
+                }
+                // Partial match (for nested routes)
+                if (currentPath.startsWith(href) && href.length > bestMatchLength) {
+                    bestMatch = link;
+                    bestMatchLength = href.length;
+                }
             }
         });
+        
+        return bestMatch;
+    }
 
-        if (!found) {
-            const firstLink = document.querySelector('.sidebar-nav a');
-            if (firstLink) {
-                setActiveLink(firstLink);
-            }
+    function restoreActiveLink() {
+        // First try to match by current URL path
+        const pathMatch = getCurrentPathMatch();
+        
+        if (pathMatch) {
+            setActiveLink(pathMatch);
+            return;
+        }
+
+        // Then try stored link
+        const storedHref = getStoredActiveLink();
+        if (storedHref) {
+            const navLinks = document.querySelectorAll('.sidebar-nav a');
+            let found = false;
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === storedHref) {
+                    setActiveLink(link);
+                    found = true;
+                }
+            });
+            if (found) return;
+        }
+
+        // Fallback to first link
+        const firstLink = document.querySelector('.sidebar-nav a');
+        if (firstLink) {
+            setActiveLink(firstLink);
         }
     }
+
+    // Clear any default active classes from HTML
+    function clearDefaultActive() {
+        const navLinks = document.querySelectorAll('.sidebar-nav a');
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+        });
+    }
+
+    // Initialize active link
+    function initializeActiveLink() {
+        clearDefaultActive();
+        
+        // Wait for DOM to be fully ready
+        if (document.readyState === 'complete') {
+            restoreActiveLink();
+        } else {
+            window.addEventListener('load', function() {
+                restoreActiveLink();
+            });
+            // Also try on DOMContentLoaded as fallback
+            document.addEventListener('DOMContentLoaded', function() {
+                if (!document.querySelector('.sidebar-nav a.active')) {
+                    restoreActiveLink();
+                }
+            });
+        }
+    }
+
+    // Run initialization
+    initializeActiveLink();
 
     const navLinks = document.querySelectorAll('.sidebar-nav a');
     navLinks.forEach(link => {
         link.addEventListener('click', function(e) {
             const href = this.getAttribute('href');
-            setActiveLink(this);
+            // Remove active from all, set on this
+            navLinks.forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+            
             if (href && href !== '#') {
+                setStoredActiveLink(href);
+                // Close sidebar on mobile when navigating
+                if (window.innerWidth <= 820) {
+                    sidebar.classList.remove('open');
+                    sidebar.classList.add('collapsed');
+                    overlay.classList.remove('active');
+                    setStoredState(true);
+                }
                 return;
             }
             e.preventDefault();
+            // Close sidebar on mobile for non-navigation clicks
+            if (window.innerWidth <= 820) {
+                sidebar.classList.remove('open');
+                sidebar.classList.add('collapsed');
+                overlay.classList.remove('active');
+                setStoredState(true);
+            }
         });
     });
 
-    restoreActiveLink();
+    // Close sidebar when clicking on the main content area (desktop)
+    document.addEventListener('click', function(e) {
+        if (window.innerWidth > 820) {
+            const isClickInsideSidebar = sidebar.contains(e.target);
+            const isClickOnToggle = sidebarToggle && sidebarToggle.contains(e.target);
+            const isClickOnMobileToggle = mobileToggle && mobileToggle.contains(e.target);
+            
+            if (!isClickInsideSidebar && !isClickOnToggle && !isClickOnMobileToggle) {
+                if (!sidebar.classList.contains('collapsed')) {
+                    sidebar.classList.add('collapsed');
+                    setStoredState(true);
+                    overlay.classList.remove('active');
+                }
+            }
+        }
+    });
+
+    // Click on main content to close sidebar on mobile
+    document.addEventListener('click', function(e) {
+        if (window.innerWidth <= 820) {
+            const isClickInsideSidebar = sidebar.contains(e.target);
+            const isClickOnMobileToggle = mobileToggle && mobileToggle.contains(e.target);
+            const isClickOnOverlay = overlay && overlay.contains(e.target);
+            
+            if (!isClickInsideSidebar && !isClickOnMobileToggle && !isClickOnOverlay) {
+                if (sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('open');
+                    sidebar.classList.add('collapsed');
+                    overlay.classList.remove('active');
+                    setStoredState(true);
+                }
+            }
+        }
+    });
 
     if (logoutBtn) {
         logoutBtn.addEventListener('click', function() {
@@ -269,47 +379,11 @@
                 window.location.href = '/cashiers';
             }
         }
+        if (e.ctrlKey && e.shiftKey && e.key === 'S') {
+            e.preventDefault();
+            toggleSidebar();
+        }
     });
-
-    function updateActiveLinkFromPath() {
-        const currentPath = window.location.pathname;
-        const navLinks = document.querySelectorAll('.sidebar-nav a');
-        let found = false;
-        
-        navLinks.forEach(link => {
-            const href = link.getAttribute('href');
-            if (href && href !== '#' && currentPath.startsWith(href)) {
-                setActiveLink(link);
-                found = true;
-            }
-        });
-        
-        if (!found && !getStoredActiveLink()) {
-            const firstLink = document.querySelector('.sidebar-nav a');
-            if (firstLink) {
-                setActiveLink(firstLink);
-            }
-        }
-    }
-
-    if (document.referrer === '' || !document.referrer.includes(window.location.origin)) {
-        const currentPath = window.location.pathname;
-        const navLinks = document.querySelectorAll('.sidebar-nav a');
-        let pathMatch = false;
-        
-        navLinks.forEach(link => {
-            const href = link.getAttribute('href');
-            if (href && href !== '#' && currentPath.startsWith(href)) {
-                pathMatch = true;
-            }
-        });
-        
-        if (pathMatch) {
-            updateActiveLinkFromPath();
-        } else {
-            restoreActiveLink();
-        }
-    }
 
     console.log('Dashboard initialized');
 })();

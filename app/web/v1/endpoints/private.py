@@ -38,6 +38,7 @@ async def dashboard(
         context={
             "role": attendant.role.value,
             "attendant": attendant,
+            "avatar_image_url": attendant.avatar_image_url
         },
     )
 

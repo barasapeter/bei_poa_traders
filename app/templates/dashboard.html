@@ -1,4 +1,4 @@
-<!-- /templates/dashboard.html -->
+<!-- /templates/dashboard.html - Updated with card-based table design -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -68,13 +68,14 @@
                     </h1>
                 </div>
                 <div class="top-bar-actions">
-                    <button class="icon-btn" aria-label="Notifications">
+                    <button data-href="/notifications" class="icon-btn" aria-label="Notifications">
                         <i class="far fa-bell"></i>
                     </button>
-                    <button class="icon-btn" aria-label="Settings">
-                        <i class="far fa-moon"></i>
-                    </button>
-                    <img src="https://i.pravatar.cc/150?img=12" alt="Avatar" class="avatar-img" />
+                    {% if avatar_image_url %}
+                        <img onclick="window.location.href='/update/profile'" src="{{ avatar_image_url }}" alt="Avatar" class="avatar-img" onerror="this.src='https://i.pravatar.cc/150?img=12'"/>
+                    {% else %}
+                        <img onclick="window.location.href='/update/profile'" src="https://i.pravatar.cc/150?img=12" alt="Avatar" class="avatar-img" />
+                    {% endif %}
                 </div>
             </div>
 
@@ -116,65 +117,67 @@
             <div class="action-bar">
                 <div class="search-wrapper">
                     <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search products, orders, customers..." />
+                    <input type="text" placeholder="Search Anything..." />
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button class="btn-primary"><i class="fas fa-plus"></i> New Product</button>
-                    <button class="btn-primary" style="background: #F59B5B; box-shadow: 0 4px 8px rgba(245, 155, 91, 0.15);"><i class="fas fa-file-export"></i> Export</button>
-                    {% if role == 'admin' %}
-                    <button class="btn-primary" style="background: #4ECDC4; box-shadow: 0 4px 8px rgba(78, 205, 196, 0.15);"><i class="fas fa-user-plus"></i> Add Cashier</button>
-                    {% endif %}
+                    <button class="btn-primary" style="background: #F59B5B; box-shadow: 0 4px 8px rgba(245, 155, 91, 0.15);"><i class="fas fa-plus"></i> New Order</button>
+                    <button class="btn-primary"><i class="fas fa-warehouse"></i> Products</button>
+                    <button class="btn-primary" style="background: #4ECDC4; box-shadow: 0 4px 8px rgba(78, 205, 196, 0.15);"><i class="fas fa-boxes"></i> Inventory</button>
                 </div>
             </div>
 
             <div class="dashboard-grid">
+                <!-- Recent Orders - Card based -->
                 <div class="card recent-orders">
                     <div class="card-header">
                         <h3><i class="fas fa-clock"></i> Recent Orders</h3>
                         <a href="#" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
                     </div>
-                    <div class="table-container">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Order ID</th>
-                                    <th>Customer</th>
-                                    <th>Product</th>
-                                    <th>Amount</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>#ORD-001</td>
-                                    <td>John Doe</td>
-                                    <td>Wireless Headphones</td>
-                                    <td>$89.99</td>
-                                    <td><span class="status-badge">Completed</span></td>
-                                </tr>
-                                <tr>
-                                    <td>#ORD-002</td>
-                                    <td>Jane Smith</td>
-                                    <td>Smart Watch</td>
-                                    <td>$149.99</td>
-                                    <td><span class="status-badge">Processing</span></td>
-                                </tr>
-                                <tr>
-                                    <td>#ORD-003</td>
-                                    <td>Mike Johnson</td>
-                                    <td>Laptop Bag</td>
-                                    <td>$45.00</td>
-                                    <td><span class="status-badge">Shipped</span></td>
-                                </tr>
-                                <tr>
-                                    <td>#ORD-004</td>
-                                    <td>Sarah Wilson</td>
-                                    <td>Wireless Mouse</td>
-                                    <td>$29.99</td>
-                                    <td><span class="status-badge">Pending</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="order-list">
+                        <div class="order-item">
+                            <div class="order-info">
+                                <span class="order-id">#ORD-001</span>
+                                <span class="order-customer">John Doe</span>
+                                <span class="order-product">Wireless Headphones</span>
+                            </div>
+                            <div class="order-meta">
+                                <span class="order-amount">$89.99</span>
+                                <span class="status-badge">Completed</span>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <div class="order-info">
+                                <span class="order-id">#ORD-002</span>
+                                <span class="order-customer">Jane Smith</span>
+                                <span class="order-product">Smart Watch</span>
+                            </div>
+                            <div class="order-meta">
+                                <span class="order-amount">$149.99</span>
+                                <span class="status-badge processing">Processing</span>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <div class="order-info">
+                                <span class="order-id">#ORD-003</span>
+                                <span class="order-customer">Mike Johnson</span>
+                                <span class="order-product">Laptop Bag</span>
+                            </div>
+                            <div class="order-meta">
+                                <span class="order-amount">$45.00</span>
+                                <span class="status-badge shipped">Shipped</span>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <div class="order-info">
+                                <span class="order-id">#ORD-004</span>
+                                <span class="order-customer">Sarah Wilson</span>
+                                <span class="order-product">Wireless Mouse</span>
+                            </div>
+                            <div class="order-meta">
+                                <span class="order-amount">$29.99</span>
+                                <span class="status-badge pending">Pending</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -220,42 +223,43 @@
                     </div>
                 </div>
 
+                <!-- Low Stock Alert - Card based -->
                 <div class="card low-stock">
                     <div class="card-header">
                         <h3><i class="fas fa-exclamation-triangle"></i> Low Stock Alert</h3>
                         <a href="#" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
                     </div>
-                    <div class="table-container">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Product</th>
-                                    <th>SKU</th>
-                                    <th>Current Stock</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Wireless Headphones</td>
-                                    <td>WH-233B</td>
-                                    <td>5</td>
-                                    <td><span class="status-badge critical">Critical</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Ceramic Mug Set</td>
-                                    <td>CM-8901</td>
-                                    <td>12</td>
-                                    <td><span class="status-badge low">Low Stock</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Ultrabook 14"</td>
-                                    <td>UB-14X</td>
-                                    <td>3</td>
-                                    <td><span class="status-badge critical">Critical</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="stock-list">
+                        <div class="stock-item">
+                            <div class="stock-info">
+                                <span class="stock-product">Wireless Headphones</span>
+                                <span class="stock-sku">WH-233B</span>
+                            </div>
+                            <div class="stock-meta">
+                                <span class="stock-qty">5 units</span>
+                                <span class="status-badge critical">Critical</span>
+                            </div>
+                        </div>
+                        <div class="stock-item">
+                            <div class="stock-info">
+                                <span class="stock-product">Ceramic Mug Set</span>
+                                <span class="stock-sku">CM-8901</span>
+                            </div>
+                            <div class="stock-meta">
+                                <span class="stock-qty">12 units</span>
+                                <span class="status-badge low">Low Stock</span>
+                            </div>
+                        </div>
+                        <div class="stock-item">
+                            <div class="stock-info">
+                                <span class="stock-product">Ultrabook 14"</span>
+                                <span class="stock-sku">UB-14X</span>
+                            </div>
+                            <div class="stock-meta">
+                                <span class="stock-qty">3 units</span>
+                                <span class="status-badge critical">Critical</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
