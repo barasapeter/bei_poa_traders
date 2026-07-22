@@ -1,4 +1,4 @@
-"""add properties to users
+"""add properties to attendants
 
 Revision ID: 202607210002
 Revises: 202607210001
@@ -18,7 +18,7 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     op.add_column(
-        "users",
+        "attendants",
         sa.Column(
             "properties",
             postgresql.JSONB(astext_type=sa.Text()),
@@ -29,4 +29,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_column("users", "properties")
+    op.drop_column("attendants", "properties")

@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.core.config import settings
 from app.database.base import Base
-from app.models import User
+from app import models
 
 config = context.config
 config.set_main_option("sqlalchemy.url", str(settings.database_url))
@@ -15,7 +15,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
-_ = User
+_ = models
 
 
 def do_run_migrations(connection) -> None:

@@ -47,7 +47,7 @@ uvicorn app.main:app --reload
 The API will be available at:
 
 - Health check: `GET http://127.0.0.1:8000/api/v1/health`
-- Users: `POST/GET/PATCH/DELETE http://127.0.0.1:8000/api/v1/users`
+- Attendants: `POST/GET/PATCH/DELETE http://127.0.0.1:8000/api/v1/attendants`
 - OpenAPI docs: `http://127.0.0.1:8000/docs`
 
 ## Configuration
@@ -87,20 +87,20 @@ The app uses PostgreSQL through `postgresql+asyncpg`.
 
 `app/database/init_db.py` exists for local experiments only. Prefer Alembic migrations for real environments.
 
-## Example User Flow
+## Example Attendant Flow
 
-Create a user:
+Create an attendant:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/v1/users ^
+curl -X POST http://127.0.0.1:8000/api/v1/attendants ^
   -H "Content-Type: application/json" ^
-  -d "{\"email\":\"admin@example.com\",\"full_name\":\"Admin User\",\"password\":\"change-me-now\"}"
+  -d "{\"name\":\"Jane Doe\",\"id_number\":\"12345678\",\"role\":\"cashier\"}"
 ```
 
-List users:
+List attendants:
 
 ```bash
-curl http://127.0.0.1:8000/api/v1/users
+curl http://127.0.0.1:8000/api/v1/attendants
 ```
 
 ## Migrations
@@ -112,7 +112,7 @@ alembic revision --autogenerate -m "describe change"
 alembic upgrade head
 ```
 
-The initial migration creates the `users` table.
+The initial migration creates the `attendants` table.
 
 ## Tests and Quality
 

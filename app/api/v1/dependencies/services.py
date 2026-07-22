@@ -1,11 +1,11 @@
 from fastapi import Depends
 
-from app.api.v1.dependencies.repositories import get_user_repository
-from app.repositories.user_repository import UserRepository
-from app.services.user_service import UserService
+from app.api.v1.dependencies.repositories import get_attendant_repository
+from app.repositories.attendant_repository import AttendantRepository
+from app.services.attendant_service import AttendantService
 
 
-def get_user_service(
-    user_repository: UserRepository = Depends(get_user_repository),
-) -> UserService:
-    return UserService(user_repository)
+def get_attendant_service(
+    attendant_repository: AttendantRepository = Depends(get_attendant_repository),
+) -> AttendantService:
+    return AttendantService(attendant_repository)

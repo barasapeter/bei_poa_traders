@@ -55,7 +55,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(IntegrityError)
-    async def integrity_error_handler(request: Request, exc: IntegrityError) -> JSONResponse:
+    async def integrity_error_handler(
+        request: Request, exc: IntegrityError
+    ) -> JSONResponse:
         logger.warning("Database integrity error on %s: %s", request.url.path, exc)
         return JSONResponse(
             status_code=status.HTTP_409_CONFLICT,

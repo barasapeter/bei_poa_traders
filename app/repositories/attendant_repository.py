@@ -1,0 +1,44 @@
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.attendant import Attendant
+
+
+class AttendantRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def create(self, attendant: Attendant) -> Attendant:
+        self.session.add(attendant)
+        await self.session.commit()
+        await self.session.refresh(attendant)
+        return attendant
+
+    async def get(self, attendant_id: UUID) -> Attendant | None:
+        return await self.session.get(Attendant, attendant_id)
+
+    async def get_by_id_number(self, id_number: str) -> Attendant | None:
+        result = await self.session.execute(
+            select(Attendant).where(Attendant.id_number == id_number)
+        )
+        return result.scalar_one_or_none()
+
+    async def list(self, *, limit: int, offset: int) -> list[Attendant]:
+        result = await self.session.execute(
+            select(Attendant)
+            .order_by(Attendant.created_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        return list(result.scalars())
+
+    async def update(self, attendant: Attendant) -> Attendant:
+        await self.session.commit()
+        await self.session.refresh(attendant)
+        return attendant
+
+    async def delete(self, attendant: Attendant) -> None:
+        await self.session.delete(attendant)
+        await self.session.commit()
