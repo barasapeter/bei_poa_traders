@@ -1,0 +1,313 @@
+<!-- /templates/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · Dashboard</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>" />
+    <link rel="stylesheet" href="/static/styles/dashboard.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="fas fa-cubes"></i>
+                    <span>Bei Poa Traders</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="4" y1="6" x2="20" y2="6" />
+                        <line x1="4" y1="12" x2="16" y2="12" />
+                        <line x1="4" y1="18" x2="12" y2="18" />
+                    </svg>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="active"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+                <a href="#"><i class="fas fa-boxes"></i><span>Inventory</span></a>
+                <a href="#"><i class="fas fa-truck"></i><span>Suppliers</span></a>
+                <a href="#"><i class="fas fa-clipboard-list"></i><span>Orders</span></a>
+                <a href="#"><i class="fas fa-tags"></i><span>Products</span></a>
+                <a href="#"><i class="fas fa-users"></i><span>Customers</span></a>
+                <a href="#"><i class="fas fa-shopping-cart"></i><span>Sales</span></a>
+                <a href="#"><i class="fas fa-file-invoice"></i><span>Invoices</span></a>
+                <a href="#"><i class="fas fa-warehouse"></i><span>Stocks</span></a>
+                {% if role == 'admin' %}
+                <a href="#"><i class="fas fa-user-shield"></i><span>Cashiers</span></a>
+                <a href="#"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+                {% endif %}
+                <a href="#"><i class="fas fa-cog"></i><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="footer-user">
+                    <i class="fas fa-user-circle"></i>
+                    <span>{{ role|capitalize }}</span>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+        <main class="main" id="main">
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle sidebar">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="4" y1="6" x2="20" y2="6" />
+                            <line x1="4" y1="12" x2="16" y2="12" />
+                            <line x1="4" y1="18" x2="12" y2="18" />
+                        </svg>
+                    </button>
+                    <h1>
+                        <i class="fas fa-home"></i> Dashboard
+                        <small>overview &amp; insights</small>
+                    </h1>
+                </div>
+                <div class="top-bar-actions">
+                    <button class="icon-btn" aria-label="Notifications">
+                        <i class="far fa-bell"></i>
+                    </button>
+                    <button class="icon-btn" aria-label="Settings">
+                        <i class="far fa-moon"></i>
+                    </button>
+                    <img src="https://i.pravatar.cc/150?img=12" alt="Avatar" class="avatar-img" />
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="label"><i class="fas fa-box"></i> Total Products</div>
+                    <div class="value">1,284</div>
+                    <div class="trend"><i class="fas fa-arrow-up"></i> +12%</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="label"><i class="fas fa-users"></i> Customers</div>
+                    <div class="value">847</div>
+                    <div class="trend"><i class="fas fa-arrow-up"></i> +8%</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="label"><i class="fas fa-shopping-cart"></i> Orders</div>
+                    <div class="value">342</div>
+                    <div class="trend"><i class="fas fa-arrow-up"></i> +5%</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="label"><i class="fas fa-dollar-sign"></i> Revenue</div>
+                    <div class="value">$84.2K</div>
+                    <div class="trend"><i class="fas fa-arrow-up"></i> +18%</div>
+                </div>
+                {% if role == 'admin' %}
+                <div class="kpi-card">
+                    <div class="label"><i class="fas fa-user-shield"></i> Cashiers</div>
+                    <div class="value">12</div>
+                    <div class="trend"><i class="fas fa-user-plus"></i> +2</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="label"><i class="fas fa-chart-line"></i> Profit</div>
+                    <div class="value">$32.5K</div>
+                    <div class="trend"><i class="fas fa-arrow-up"></i> +22%</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="action-bar">
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search products, orders, customers..." />
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn-primary"><i class="fas fa-plus"></i> New Product</button>
+                    <button class="btn-primary" style="background: #F59B5B; box-shadow: 0 4px 8px rgba(245, 155, 91, 0.15);"><i class="fas fa-file-export"></i> Export</button>
+                    {% if role == 'admin' %}
+                    <button class="btn-primary" style="background: #4ECDC4; box-shadow: 0 4px 8px rgba(78, 205, 196, 0.15);"><i class="fas fa-user-plus"></i> Add Cashier</button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card recent-orders">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock"></i> Recent Orders</h3>
+                        <a href="#" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#ORD-001</td>
+                                    <td>John Doe</td>
+                                    <td>Wireless Headphones</td>
+                                    <td>$89.99</td>
+                                    <td><span class="status-badge">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#ORD-002</td>
+                                    <td>Jane Smith</td>
+                                    <td>Smart Watch</td>
+                                    <td>$149.99</td>
+                                    <td><span class="status-badge">Processing</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#ORD-003</td>
+                                    <td>Mike Johnson</td>
+                                    <td>Laptop Bag</td>
+                                    <td>$45.00</td>
+                                    <td><span class="status-badge">Shipped</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#ORD-004</td>
+                                    <td>Sarah Wilson</td>
+                                    <td>Wireless Mouse</td>
+                                    <td>$29.99</td>
+                                    <td><span class="status-badge">Pending</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card quick-actions">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                    </div>
+                    <div class="quick-actions-grid">
+                        <button class="quick-action-btn">
+                            <i class="fas fa-box"></i>
+                            <span>Add Product</span>
+                        </button>
+                        <button class="quick-action-btn">
+                            <i class="fas fa-user-plus"></i>
+                            <span>New Customer</span>
+                        </button>
+                        <button class="quick-action-btn">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Create Order</span>
+                        </button>
+                        <button class="quick-action-btn">
+                            <i class="fas fa-file-invoice"></i>
+                            <span>Generate Invoice</span>
+                        </button>
+                        <button class="quick-action-btn">
+                            <i class="fas fa-truck"></i>
+                            <span>New Supplier</span>
+                        </button>
+                        <button class="quick-action-btn">
+                            <i class="fas fa-warehouse"></i>
+                            <span>Update Stock</span>
+                        </button>
+                        {% if role == 'admin' %}
+                        <button class="quick-action-btn">
+                            <i class="fas fa-user-shield"></i>
+                            <span>Manage Cashiers</span>
+                        </button>
+                        <button class="quick-action-btn">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>View Reports</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card low-stock">
+                    <div class="card-header">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Low Stock Alert</h3>
+                        <a href="#" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>SKU</th>
+                                    <th>Current Stock</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Wireless Headphones</td>
+                                    <td>WH-233B</td>
+                                    <td>5</td>
+                                    <td><span class="status-badge critical">Critical</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Ceramic Mug Set</td>
+                                    <td>CM-8901</td>
+                                    <td>12</td>
+                                    <td><span class="status-badge low">Low Stock</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Ultrabook 14"</td>
+                                    <td>UB-14X</td>
+                                    <td>3</td>
+                                    <td><span class="status-badge critical">Critical</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {% if role == 'admin' %}
+                <div class="card admin-section">
+                    <div class="card-header">
+                        <h3><i class="fas fa-user-shield"></i> Admin Controls</h3>
+                    </div>
+                    <div class="admin-grid">
+                        <div class="admin-card">
+                            <i class="fas fa-users"></i>
+                            <div>
+                                <h4>Cashier Management</h4>
+                                <p>Add, edit, or remove cashiers</p>
+                                <a href="#" class="admin-link">Manage <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                        <div class="admin-card">
+                            <i class="fas fa-chart-pie"></i>
+                            <div>
+                                <h4>Analytics</h4>
+                                <p>View detailed reports and insights</p>
+                                <a href="#" class="admin-link">View <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                        <div class="admin-card">
+                            <i class="fas fa-cog"></i>
+                            <div>
+                                <h4>System Settings</h4>
+                                <p>Configure business preferences</p>
+                                <a href="#" class="admin-link">Configure <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                        <div class="admin-card">
+                            <i class="fas fa-file-invoice"></i>
+                            <div>
+                                <h4>Audit Log</h4>
+                                <p>View all system activities</p>
+                                <a href="#" class="admin-link">View <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="footer-note">
+                <i class="fas fa-clock"></i> Last updated: today 14:32
+            </div>
+        </main>
+    </div>
+    <script src="/static/scripts/dashboard.js"></script>
+</body>
+</html>
