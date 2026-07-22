@@ -10,7 +10,6 @@ from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.database.session import dispose_engine
 from app.middleware.request_id import RequestIdMiddleware
-from app.middleware.unhandled_exceptions import UnhandledExceptionMiddleware
 
 logger = get_logger(__name__)
 
@@ -33,7 +32,6 @@ def create_app() -> FastAPI:
     )
 
     app.add_middleware(RequestIdMiddleware)
-    app.add_middleware(UnhandledExceptionMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[str(origin) for origin in settings.backend_cors_origins],
