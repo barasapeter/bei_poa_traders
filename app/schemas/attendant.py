@@ -1,3 +1,4 @@
+# app/schemas/attendant.py
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -23,9 +24,13 @@ class AttendantCreate(AttendantBase):
 class AttendantUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
     password: SecretStr | None = Field(default=None, min_length=8, max_length=128)
-    id_number: str | None = Field(default=None, min_length=1, max_length=64)
-    id_image_url: str | None = Field(default=None, max_length=2048)
-    avatar_image_url: str | None = Field(default=None, max_length=2048)
+    id_number: str | None = Field(default=None, min_length=8, max_length=8)
+    id_image_data: str | None = Field(
+        default=None, description="Base64 encoded ID image"
+    )
+    avatar_image_data: str | None = Field(
+        default=None, description="Base64 encoded avatar image"
+    )
     role: AttendantRole | None = None
     properties: dict[str, Any] | None = None
 
@@ -43,5 +48,11 @@ class AttendantLogin(BaseModel):
     password: SecretStr = Field(min_length=8, max_length=128)
 
 
-class AttendantLoginRead(BaseModel):
-    detail: str
+class LoginRequest(BaseModel):
+    id_number: str
+    password: str
+
+
+class LoginResponse(BaseModel):
+    status: str = "Accepted"
+    attendant: str

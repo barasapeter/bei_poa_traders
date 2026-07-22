@@ -1,12 +1,11 @@
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import templates
 from app.api.v1.dependencies.services import get_attendant_service
-from app.services.attendant_service import AttendantService
-
 from app.models.attendant import AttendantRole
+from app.services.attendant_service import AttendantService
 
 router = APIRouter()
 
@@ -29,12 +28,45 @@ async def dashboard(
     if attendant is None:
         return RedirectResponse(url="/")
 
+    if attendant.role == AttendantRole.CASHIER:
+        if attendant.properties.get("account") == "inactive":
+            return RedirectResponse(url="/update/profile")
+
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
         context={
             "role": attendant.role.value,
             "attendant": attendant,
+        },
+    )
+
+
+@router.get("/update/profile")
+async def update_profile(
+    request: Request,
+    service: AttendantService = Depends(get_attendant_service),
+):
+    attendant = await ensure_login(request=request, service=service)
+    if attendant is None:
+        return RedirectResponse(url="/")
+
+    title = "Update Profile"
+    subtitle = "Change your details to match the latest updates"
+    if attendant.properties.get("account") == "inactive":
+        title = "Activate Account"
+        subtitle = (
+            "You have logged in with a temporary password. Please update your password."
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="update_profile.html",
+        context={
+            "attendant": attendant,
+            "tit;e": title,
+            "subtitle": subtitle,
+            "existing_properties": attendant.properties,
         },
     )
 
@@ -51,8 +83,6 @@ async def cashiers(
     if attendant.role != AttendantRole.ADMIN:
         return RedirectResponse(url="/dashboard", status_code=403)
 
-    
-
     return templates.TemplateResponse(
         request=request,
         name="cashiers.html",
@@ -61,6 +91,7 @@ async def cashiers(
             "attendant": attendant.uuid,
         },
     )
+
 
 @router.get("/cashiers/create")
 async def cashiers_create(

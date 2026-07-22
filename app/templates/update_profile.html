@@ -1,0 +1,243 @@
+<!-- /templates/update_profile.html - Updated with replace button only -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · {{ title }}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>" />
+    <link rel="stylesheet" href="/static/styles/update_profile.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-left">
+            <div class="brand">
+                <i class="fas fa-cubes"></i>
+                <span>Bei Poa Traders</span>
+            </div>
+            <div class="tagline">
+                <i class="fas fa-user-edit"></i> {{ title }}
+            </div>
+            <div class="illustration">
+                <i class="fas fa-user-cog"></i> <i class="fas fa-user-edit"></i> <i class="fas fa-shield-alt"></i>
+            </div>
+        </div>
+        <div class="login-right">
+            <div class="header">
+                <div class="avatar-section">
+                    <div class="avatar-wrapper">
+                        <img src="{% if attendant.avatar_image_url %}{{ attendant.avatar_image_url }}{% else %}https://i.pravatar.cc/150?img={{ range(1, 100) | random }}{% endif %}" alt="Profile" class="profile-avatar" id="profileAvatar" />
+                        <button type="button" class="edit-avatar-btn" id="editAvatarBtn">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                    </div>
+                    <div class="header-text">
+                        <div class="title-wrapper">
+                            <h3>{{ title }}</h3>
+                        </div>
+                        <div class="subtitle-wrapper">
+                            <p>{{ subtitle }}</p>
+                            {% if attendant.properties.get('account') == 'inactive' %}
+                            <span class="subtitle-badge">
+                                <i class="fas fa-exclamation-circle"></i> Password update required
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="updateProfileForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="idNumber">ID Number</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="idNumber" value="{{ attendant.id_number }}" placeholder="Enter ID number (8 characters)" maxlength="8" />
+                    </div>
+                    <small style="color: #8ba0bc; font-size: 0.7rem; display: block; margin-top: 4px;">Must be exactly 8 characters</small>
+                </div>
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="name" value="{{ attendant.name }}" placeholder="Enter full name" />
+                    </div>
+                </div>
+
+                <div class="password-section">
+                    <button type="button" class="collapse-toggle password-toggle-btn" id="passwordToggle">
+                        <i class="fas fa-chevron-right" id="passwordToggleIcon"></i>
+                        <span>Change Password</span>
+                        {% if attendant.properties.get('account') == 'inactive' %}
+                        <span class="attention-badge">Required</span>
+                        {% endif %}
+                        <span class="optional-badge">Optional</span>
+                    </button>
+                    <div class="password-content" id="passwordContent">
+                        <div class="form-group">
+                            <label for="password">New Password</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="password" placeholder="Enter new password (min 8 chars)" />
+                                <button type="button" class="password-toggle" id="togglePassword" aria-label="Toggle password visibility">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-check-circle"></i>
+                                <input type="password" id="confirmPassword" placeholder="Confirm new password" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="properties-section">
+                    <button type="button" class="collapse-toggle" id="propertiesToggle">
+                        <i class="fas fa-chevron-right" id="toggleIcon"></i>
+                        <span>Additional Properties</span>
+                        <span class="optional-badge">Optional</span>
+                    </button>
+                    <div class="properties-content" id="propertiesContent">
+                        <div class="form-group">
+                            <label for="mainPhone">Main Phone</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-phone"></i>
+                                <input type="text" id="mainPhone" value="{{ existing_properties.contacts.main_phone or '' }}" placeholder="Enter main phone" />
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="otherPhone">Other Phone</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-phone-alt"></i>
+                                <input type="text" id="otherPhone" value="{{ existing_properties.contacts.other_phone or '' }}" placeholder="Enter other phone" />
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="email">Email</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="email" value="{{ existing_properties.email or '' }}" placeholder="Enter email address" />
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="address">Address</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <input type="text" id="address" value="{{ existing_properties.address or '' }}" placeholder="Enter address" />
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="idImage">ID Image</label>
+                            {% if attendant.id_image_url %}
+                            <div class="id-image-display" id="idImageDisplay">
+                                <img src="{{ attendant.id_image_url }}" alt="ID Image" class="id-image-clickable" id="currentIdImage" />
+                                <button type="button" class="id-image-replace-btn" id="replaceIdImageBtn">
+                                    <i class="fas fa-exchange-alt"></i> Replace
+                                </button>
+                            </div>
+                            <div id="idImageUploadContainer" style="display: none;">
+                                <input type="file" id="idImageInput" accept="image/*" style="display: none;" />
+                                <div class="replace-upload-area" id="idUploadArea">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Drop or click to upload new ID image</span>
+                                </div>
+                                <button type="button" class="cancel-replace-btn" id="cancelReplaceBtn">Cancel</button>
+                                <div id="idImagePreview" style="display: none; margin-top: 10px;">
+                                    <span class="preview-label">New ID Image:</span>
+                                    <img id="idImagePreviewImg" src="" alt="ID Image Preview" class="id-preview-img" />
+                                </div>
+                            </div>
+                            {% else %}
+                            <input type="file" id="idImageInput" accept="image/*" style="display: none;" />
+                            <div class="replace-upload-area" id="idUploadArea">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Drop or click to upload ID image</span>
+                            </div>
+                            <div id="idImagePreview" style="display: none; margin-top: 10px;">
+                                <span class="preview-label">ID Image:</span>
+                                <img id="idImagePreviewImg" src="" alt="ID Image Preview" class="id-preview-img" />
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-btn" id="submitBtn">
+                    <i class="fas fa-save"></i> Update Profile
+                </button>
+                <div class="error-container">
+                    <div class="error-box" id="errorBox">
+                        <i class="fas fa-circle-exclamation"></i>
+                        <span id="errorMessage">Error message</span>
+                    </div>
+                </div>
+                <div class="success-container">
+                    <div class="success-box" id="successBox">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="successMessage">Profile updated successfully!</span>
+                    </div>
+                </div>
+            </form>
+            <div class="footer-note">
+                <i class="fas fa-arrow-left"></i> <a href="/dashboard" style="color: #3A5A80; text-decoration: none;">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Avatar Upload Modal -->
+    <div class="modal-overlay" id="avatarModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upload Profile Picture</h3>
+                <button type="button" class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Click or drag to upload an image</p>
+                    <small style="color: #8ba0bc; display: block; margin-top: 4px;">Max 5MB · JPG, PNG, GIF</small>
+                    <input type="file" id="imageInput" accept="image/*" />
+                </div>
+                <div class="cropper-container" id="cropperContainer" style="display: none;">
+                    <img id="imageToCrop" src="" alt="Crop image" />
+                </div>
+                <div class="cropper-actions" id="cropperActions" style="display: none;">
+                    <button type="button" class="btn-secondary" id="cancelCrop">Cancel</button>
+                    <button type="button" class="btn-primary" id="applyCrop">Apply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ID Image View Modal -->
+    <div class="modal-overlay" id="idImageViewModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>ID Image</h3>
+                <button type="button" class="modal-close" id="idImageModalClose">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 2rem;">
+                <img id="idImageModalImg" src="" alt="ID Image" style="max-width: 100%; max-height: 70vh; border-radius: 8px; object-fit: contain;" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden element to safely pass existing properties -->
+    <script id="existingProperties" type="application/json">{{ existing_properties | tojson }}</script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <script>
+        window.ATTENDANT_ID = "{{ attendant.id_number }}";
+        window.ATTENDANT_NAME = "{{ attendant.name }}";
+        window.ATTENDANT_UUID = "{{ attendant.uuid }}";
+        window.HAS_ID_IMAGE = JSON.parse(`{% if attendant.id_image_url %}true{% else %}false{% endif %}`);
+        window.ID_IMAGE_URL = "{{ attendant.id_image_url or '' }}";
+    </script>
+    <script src="/static/scripts/update_profile.js"></script>
+</body>
+</html>

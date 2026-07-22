@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from app.models.customer import Customer
 
 
-class OrderStage(str, enum.Enum):
+class OrderStage(str, enum.Enum):  # noqa: UP042
     PLACED = "placed"
     PAID = "paid"
     SHIPPED = "shipped"
