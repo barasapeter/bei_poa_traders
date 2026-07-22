@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from app.models.customer import Customer
 
 
-class OrderStage(str, enum.StrEnum):
+class OrderStage(str, enum.Enum):
     PLACED = "placed"
     PAID = "paid"
     SHIPPED = "shipped"

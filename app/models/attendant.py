@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from app.models.shop import Shop
 
 
-class AttendantRole(str, enum.StrEnum):
+class AttendantRole(str, enum.Enum):
     ADMIN = "admin"
     CASHIER = "cashier"
 
@@ -24,11 +24,15 @@ class Attendant(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
     __table_args__ = (Index("ix_attendants_role", "role"),)
 
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    id_number: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    id_number: Mapped[str] = mapped_column(
+        String(64), unique=True, index=True, nullable=False
+    )
     id_image_url: Mapped[str | None] = mapped_column(String(2048))
     avatar_image_url: Mapped[str | None] = mapped_column(String(2048))
     role: Mapped[AttendantRole] = mapped_column(
-        Enum(AttendantRole, name="attendant_role"), nullable=False, default=AttendantRole.CASHIER
+        Enum(AttendantRole, name="attendant_role"),
+        nullable=False,
+        default=AttendantRole.CASHIER,
     )
 
     owned_shops: Mapped[list[Shop]] = relationship(back_populates="owner")
