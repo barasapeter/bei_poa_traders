@@ -12,6 +12,8 @@ from app.database.session import dispose_engine
 from app.middleware.request_id import RequestIdMiddleware
 from app.database.init_db import init_db
 
+from starlette.middleware.sessions import SessionMiddleware
+
 logger = get_logger(__name__)
 
 
@@ -41,6 +43,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(SessionMiddleware, secret_key=settings.session_secret_key)
 
     register_exception_handlers(app)
     app.include_router(api_router)

@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     postgres_pool_timeout: int = Field(default=30, ge=1)
     postgres_pool_recycle: int = Field(default=1800, ge=60)
 
+    session_secret_key: str
+
     backend_cors_origins: list[AnyUrl] = [
         "http://localhost:3000",
         "http://localhost:5173",

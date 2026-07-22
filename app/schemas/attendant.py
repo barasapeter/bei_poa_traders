@@ -9,10 +9,10 @@ from app.models.attendant import AttendantRole
 
 class AttendantBase(BaseModel):
     name: str = Field(min_length=1, max_length=255)
-    id_number: str = Field(min_length=1, max_length=64)
+    id_number: str = Field(min_length=8, max_length=8)
     id_image_url: str | None = Field(default=None, max_length=2048)
     avatar_image_url: str | None = Field(default=None, max_length=2048)
-    role: AttendantRole = AttendantRole.CASHIER
+    role: AttendantRole = AttendantRole.ADMIN
     properties: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -36,3 +36,12 @@ class AttendantRead(AttendantBase):
     id: UUID
     created_at: datetime
     updated_at: datetime
+
+
+class AttendantLogin(BaseModel):
+    id_number: str = Field(min_length=8, max_length=8)
+    password: SecretStr = Field(min_length=8, max_length=128)
+
+
+class AttendantLoginRead(BaseModel):
+    detail: str
