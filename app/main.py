@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
-        debug=settings.debug,
+        debug=True if settings.app_env == "development" else False,
         version="0.1.0",
         lifespan=lifespan,
     )

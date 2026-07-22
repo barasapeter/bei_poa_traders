@@ -6,7 +6,7 @@ from app.core.config import settings
 
 engine = create_async_engine(
     str(settings.database_url),
-    echo=settings.debug,
+    echo=True if settings.app_env == "development" else False,
     pool_size=settings.postgres_pool_size,
     max_overflow=settings.postgres_max_overflow,
     pool_timeout=settings.postgres_pool_timeout,

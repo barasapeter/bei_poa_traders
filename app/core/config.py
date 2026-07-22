@@ -16,7 +16,6 @@ class Settings(BaseSettings):
 
     app_name: str = "Bei Poa Traders API"
     app_env: Literal["development", "testing", "staging", "production"] = "development"
-    debug: bool = True
     api_v1_prefix: str = "/api/v1"
 
     postgres_host: str = "localhost"
