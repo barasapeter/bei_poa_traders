@@ -23,10 +23,10 @@ class Basket(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
     )
 
     order_uuid: Mapped[UUID] = mapped_column(
-        ForeignKey("orders.uuid", ondelete="CASCADE"), nullable=False
+        ForeignKey("orders.id", ondelete="CASCADE"), nullable=False
     )
     item_uuid: Mapped[UUID] = mapped_column(
-        ForeignKey("items.uuid", ondelete="RESTRICT"), nullable=False
+        ForeignKey("items.id", ondelete="RESTRICT"), nullable=False
     )
     price_at_order: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
     quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3), nullable=False)

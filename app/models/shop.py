@@ -19,7 +19,7 @@ class Shop(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
     __table_args__ = (Index("ix_shops_owner_uuid", "owner_uuid"),)
 
     owner_uuid: Mapped[UUID] = mapped_column(
-        ForeignKey("attendants.uuid", ondelete="RESTRICT"), nullable=False
+        ForeignKey("attendants.id", ondelete="RESTRICT"), nullable=False
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     location: Mapped[str | None] = mapped_column(String(255))

@@ -18,7 +18,7 @@ class Customer(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
     __table_args__ = (Index("ix_customers_business_id", "business_id"),)
 
     business_id: Mapped[UUID] = mapped_column(
-        ForeignKey("shops.uuid", ondelete="RESTRICT"), nullable=False
+        ForeignKey("shops.id", ondelete="RESTRICT"), nullable=False
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     id_number: Mapped[str | None] = mapped_column(String(64), index=True)
