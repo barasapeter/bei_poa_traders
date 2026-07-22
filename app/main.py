@@ -3,16 +3,21 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.sessions import SessionMiddleware
 
 from app.api.router import api_router
 from app.core.config import settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
+from app.database.init_db import init_db
 from app.database.session import dispose_engine
 from app.middleware.request_id import RequestIdMiddleware
-from app.database.init_db import init_db
 
-from starlette.middleware.sessions import SessionMiddleware
+from app.web.router import web_v1_router
+from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
+
+from pathlib import Path
 
 logger = get_logger(__name__)
 
@@ -34,6 +39,8 @@ def create_app() -> FastAPI:
         version="0.1.0",
         lifespan=lifespan,
     )
+    
+    app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
     app.add_middleware(RequestIdMiddleware)
     app.add_middleware(
@@ -47,6 +54,7 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(api_router)
+    app.include_router(web_v1_router)
     return app
 
 
