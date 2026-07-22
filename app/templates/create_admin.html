@@ -1,0 +1,108 @@
+<!-- /templates/create_admin.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · Create Admin</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>" />
+    <link rel="stylesheet" href="/static/styles/create_admin.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-left">
+            <div class="brand">
+                <i class="fas fa-cubes"></i>
+                <span>Bei Poa Traders</span>
+            </div>
+            <div class="tagline">
+                <i class="fas fa-user-shield"></i> Let's get your account ready
+            </div>
+            <div class="illustration">
+                <i class="fas fa-user-cog"></i> <i class="fas fa-shield-alt"></i> <i class="fas fa-key"></i>
+            </div>
+        </div>
+        <div class="login-right">
+            <div class="header">
+                <h3>Fill in the details below</h3>
+            </div>
+            <form id="createAdminForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="idNumber">ID Number *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="idNumber" placeholder="Enter ID number" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="name" placeholder="Enter full name" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="Enter password" required />
+                        <button type="button" class="password-toggle" id="togglePassword" aria-label="Toggle password visibility">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-check-circle"></i>
+                        <input type="password" id="confirmPassword" placeholder="Confirm password" required />
+                    </div>
+                </div>
+                <div class="properties-section">
+                    <button type="button" class="collapse-toggle" id="propertiesToggle">
+                        <i class="fas fa-chevron-right" id="toggleIcon"></i>
+                        <span>Additional Properties</span>
+                        <span class="optional-badge">Optional</span>
+                    </button>
+                    <div class="properties-content" id="propertiesContent">
+                        <div class="form-group">
+                            <label for="mainPhone">Main Phone</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-phone"></i>
+                                <input type="text" id="mainPhone" placeholder="Enter main phone" />
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="otherPhone">Other Phone</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-phone-alt"></i>
+                                <input type="text" id="otherPhone" placeholder="Enter other phone" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn" id="submitBtn">
+                    <i class="fas fa-user-plus"></i> Create Admin Account
+                </button>
+                <div class="error-container">
+                    <div class="error-box" id="errorBox">
+                        <i class="fas fa-circle-exclamation"></i>
+                        <span id="errorMessage">Error message</span>
+                    </div>
+                </div>
+                <div class="success-container">
+                    <div class="success-box" id="successBox">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="successMessage">Admin created successfully!</span>
+                    </div>
+                </div>
+            </form>
+            <div class="footer-note">
+                <i class="fas fa-shield"></i> This account will have full administrative privileges
+            </div>
+        </div>
+    </div>
+    <script src="/static/scripts/create_admin.js"></script>
+</body>
+</html>
