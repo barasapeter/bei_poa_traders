@@ -8,97 +8,150 @@
         control.className = 'modern-select';
         control.innerHTML = `
             <button type="button" class="modern-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                <span></span><i class="fas fa-chevron-down" aria-hidden="true"></i>
+                <span class="modern-select-value"></span><span class="modern-select-chevron" aria-hidden="true"></span>
             </button>
             <div class="modern-select-popover" hidden>
-                <div class="modern-select-search"><i class="fas fa-magnifying-glass"></i><input type="search" placeholder="Search options" aria-label="Search options"></div>
+                <label class="modern-select-search">
+                    <span class="modern-select-search-icon" aria-hidden="true"></span>
+                    <input type="search" placeholder="Search options" aria-label="Search options">
+                </label>
                 <div class="modern-select-options" role="listbox"></div>
+                <div class="modern-select-empty" hidden>
+                    <span>No matching options</span>
+                    <a class="modern-select-empty-action" hidden></a>
+                </div>
             </div>`;
         select.insertAdjacentElement('afterend', control);
 
         const trigger = control.querySelector('.modern-select-trigger');
+        const valueLabel = control.querySelector('.modern-select-value');
         const popover = control.querySelector('.modern-select-popover');
         const optionsBox = control.querySelector('.modern-select-options');
-        const search = control.querySelector('input');
+        const search = control.querySelector('.modern-select-search input');
+        const emptyState = control.querySelector('.modern-select-empty');
+        const emptyAction = control.querySelector('.modern-select-empty-action');
+        let renderQueued = false;
 
+        if (select.dataset.emptyAction) {
+            emptyAction.href = select.dataset.emptyAction;
+            emptyAction.textContent = select.dataset.emptyActionLabel || 'Add new';
+            emptyAction.hidden = false;
+        }
+
+        function options() {
+            return Array.from(select.options);
+        }
         function close() {
             popover.hidden = true;
             trigger.setAttribute('aria-expanded', 'false');
             control.classList.remove('open');
         }
-        function sync() {
-            const options = Array.from(select.options);
-            const selected = options.find(option => option.value === select.value);
-            trigger.querySelector('span').textContent =
-                selected?.textContent || options[0]?.textContent || 'Choose an option';
+        function updateState() {
+            const choices = options();
+            const selected = choices.find(option => option.value === select.value);
+            valueLabel.textContent =
+                selected?.textContent || choices[0]?.textContent || 'Choose an option';
             trigger.disabled = select.disabled;
             control.hidden = select.classList.contains('single-option-hidden');
             control.classList.toggle('disabled', select.disabled);
             control.classList.toggle('has-value', Boolean(select.value));
-            control.querySelector('.modern-select-search').hidden = options.length <= 1;
+            control.querySelector('.modern-select-search').hidden = choices.length <= 1;
+            optionsBox.querySelectorAll('.modern-select-option').forEach(option => {
+                option.setAttribute(
+                    'aria-selected',
+                    String(option.dataset.value === select.value)
+                );
+            });
+        }
+        function renderOptions() {
+            renderQueued = false;
             optionsBox.innerHTML = '';
-            options.forEach(option => {
+            options().forEach(option => {
                 const item = document.createElement('button');
                 item.type = 'button';
                 item.className = 'modern-select-option';
                 item.dataset.value = option.value;
                 item.setAttribute('role', 'option');
-                item.setAttribute('aria-selected', String(option.value === select.value));
                 item.disabled = option.disabled;
-                item.innerHTML = '<span></span><i class="fas fa-check"></i>';
-                item.querySelector('span').textContent = option.textContent;
-                item.addEventListener('click', event => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    select.value = option.value;
-                    sync();
-                    close();
-                    trigger.focus();
-                    select.dispatchEvent(new Event('change', {bubbles: true}));
-                });
+                const label = document.createElement('span');
+                label.textContent = option.textContent;
+                const check = document.createElement('span');
+                check.className = 'modern-select-check';
+                check.textContent = '✓';
+                check.setAttribute('aria-hidden', 'true');
+                item.append(label, check);
                 optionsBox.appendChild(item);
             });
+            updateState();
         }
-        trigger.addEventListener('click', () => {
+        function queueRender() {
+            if (renderQueued) return;
+            renderQueued = true;
+            queueMicrotask(renderOptions);
+        }
+        function open() {
             if (trigger.disabled) return;
-            const opening = popover.hidden;
             document.querySelectorAll('.modern-select.open').forEach(other => {
                 if (other !== control) {
                     other.classList.remove('open');
                     other.querySelector('.modern-select-popover').hidden = true;
-                    other.querySelector('.modern-select-trigger').setAttribute('aria-expanded', 'false');
+                    other.querySelector('.modern-select-trigger')
+                        .setAttribute('aria-expanded', 'false');
                 }
             });
-            popover.hidden = !opening;
-            trigger.setAttribute('aria-expanded', String(opening));
-            control.classList.toggle('open', opening);
-            if (opening && !control.querySelector('.modern-select-search').hidden) {
-                search.value = '';
-                optionsBox.classList.remove('no-results');
-                control.querySelectorAll('.modern-select-option').forEach(
-                    option => { option.hidden = false; }
-                );
-                search.focus();
+            popover.hidden = false;
+            trigger.setAttribute('aria-expanded', 'true');
+            control.classList.add('open');
+            search.value = '';
+            optionsBox.classList.remove('no-results');
+            emptyState.hidden = true;
+            optionsBox.querySelectorAll('.modern-select-option').forEach(
+                option => { option.classList.remove('is-filtered-out'); }
+            );
+            const availableCount = optionsBox.querySelectorAll(
+                '.modern-select-option[data-value]:not([data-value=""])'
+            ).length;
+            emptyState.hidden = availableCount !== 0;
+            if (!control.querySelector('.modern-select-search').hidden) search.focus();
+        }
+
+        trigger.addEventListener('click', event => {
+            event.preventDefault();
+            popover.hidden ? open() : close();
+        });
+        optionsBox.addEventListener('click', event => {
+            const item = event.target.closest('.modern-select-option');
+            if (!item || item.disabled) return;
+            event.preventDefault();
+            const previousValue = select.value;
+            select.value = item.dataset.value;
+            updateState();
+            close();
+            trigger.focus();
+            if (select.value !== previousValue) {
+                select.dispatchEvent(new Event('change', {bubbles: true}));
             }
         });
         search.addEventListener('input', () => {
-            const query = search.value.trim().toLowerCase();
+            const query = search.value.trim().toLocaleLowerCase();
             let visibleCount = 0;
-            control.querySelectorAll('.modern-select-option').forEach(option => {
-                const matches = option.textContent.toLowerCase().includes(query);
-                option.hidden = !matches;
-                if (matches) visibleCount += 1;
+            optionsBox.querySelectorAll('.modern-select-option').forEach(option => {
+                const matches = Boolean(option.dataset.value) &&
+                    option.textContent.toLocaleLowerCase().includes(query);
+                option.classList.toggle('is-filtered-out', !matches);
+                if (matches && option.dataset.value) visibleCount += 1;
             });
             optionsBox.classList.toggle('no-results', visibleCount === 0);
+            emptyState.hidden = visibleCount !== 0;
         });
-        select.addEventListener('change', sync);
-        new MutationObserver(sync).observe(select, {
+        select.addEventListener('change', updateState);
+        new MutationObserver(queueRender).observe(select, {
             childList: true,
             subtree: true,
             attributes: true,
             attributeFilter: ['disabled', 'class', 'selected']
         });
-        document.addEventListener('click', event => {
+        document.addEventListener('pointerdown', event => {
             if (!control.contains(event.target)) close();
         });
         control.addEventListener('keydown', event => {
@@ -107,7 +160,7 @@
                 trigger.focus();
             }
         });
-        sync();
+        renderOptions();
     }
 
     window.enhanceModernSelects = root => {

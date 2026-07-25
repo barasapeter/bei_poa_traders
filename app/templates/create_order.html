@@ -6,8 +6,8 @@
     <title>Bei Poa Traders · New Order</title>
     <link rel="stylesheet" href="/static/styles/dashboard.css" />
     <link rel="stylesheet" href="/static/styles/orders.css" />
-    <link rel="stylesheet" href="/static/styles/modern_select.css" />
-    <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <link rel="stylesheet" href="/static/styles/modern_select.css?v=5" />
+    <link rel="stylesheet" href="/static/styles/app_ui.css?v=4" />
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="/static/scripts/lucide_icons.js" defer></script>
 </head>
@@ -33,7 +33,7 @@
             <input id="orderShop" type="hidden" value="{{ shops[0].uuid }}" />
             {% endif %}
             <label for="orderCustomer">Customer *</label>
-            <select id="orderCustomer" required disabled><option value="">Select a shop first</option></select>
+            <select id="orderCustomer" required disabled data-empty-action="/customers/create" data-empty-action-label="Add customer"><option value="">Select a shop first</option></select>
             <a href="/customers/create" class="order-inline-link"><i class="fas fa-user-plus"></i> Add customer</a>
             <label for="orderNotes">Order notes</label>
             <textarea id="orderNotes" maxlength="1000" rows="3" placeholder="Pickup, driver or delivery instructions"></textarea>
@@ -41,10 +41,11 @@
         <section class="order-form-card products-card">
             <h2><i class="fas fa-boxes"></i> Products</h2>
             <div class="line-adder">
-                <select id="orderItem" disabled><option value="">Select a shop first</option></select>
-                <input id="orderQuantity" type="number" min="0.001" step="0.001" value="1" aria-label="Quantity" />
+                <select id="orderItem" disabled data-empty-action="/products/create" data-empty-action-label="Add product"><option value="">Select a shop first</option></select>
+                <input id="orderQuantity" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="Quantity" />
                 <button id="addOrderLine" type="button" class="btn-primary" disabled><i class="fas fa-plus"></i> Add</button>
             </div>
+            <a href="/products/create" id="noProductsAction" class="order-inline-link" hidden><i class="fas fa-plus"></i> Add your first product</a>
             <div id="orderLines" class="order-lines"><div class="line-empty">No products added.</div></div>
             <div class="order-total"><span>Total</span><strong id="orderTotal">KES 0.00</strong></div>
         </section>
@@ -53,7 +54,7 @@
     </form>
 </div>
 <script src="/static/scripts/dashboard.js"></script>
-<script src="/static/scripts/modern_select.js"></script>
+<script src="/static/scripts/modern_select.js?v=5"></script>
 <script src="/static/scripts/create_order.js"></script>
 </body>
 </html>

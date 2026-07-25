@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bei Poa Traders · New Product</title>
     <link rel="stylesheet" href="/static/styles/dashboard.css" />
-    <link rel="stylesheet" href="/static/styles/modern_select.css" />
+    <link rel="stylesheet" href="/static/styles/modern_select.css?v=5" />
     <link rel="stylesheet" href="/static/styles/products.css" />
-    <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <link rel="stylesheet" href="/static/styles/app_ui.css?v=4" />
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="/static/scripts/lucide_icons.js" defer></script>
 </head>
@@ -25,13 +25,13 @@
         <div class="product-field wide"><label for="productDescription">Description</label><textarea id="productDescription" maxlength="2000" rows="3" placeholder="Optional product details"></textarea></div>
         <div class="product-field"><label for="productUnit">Unit *</label><input id="productUnit" maxlength="64" required placeholder="bags, kg, pieces…" /></div>
         <div class="product-field"><label for="productPrice">Selling price (KES) *</label><input id="productPrice" type="number" min="0" step="0.01" required placeholder="0.00" /></div>
-        <div class="product-field"><label for="productStock">Opening stock *</label><input id="productStock" type="number" min="0" step="0.001" required value="0" /></div>
-        <div class="product-field"><label for="lowStockLevel">Low-stock level</label><input id="lowStockLevel" type="number" min="0" step="0.001" value="10" /></div>
+        <div class="product-field"><label for="productStock">Opening stock *</label><input id="productStock" type="number" min="0" step="1" inputmode="numeric" required value="0" /></div>
+        <div class="product-field"><label for="lowStockLevel">Low-stock level</label><input id="lowStockLevel" type="number" min="0" step="1" inputmode="numeric" value="10" /></div>
         <div id="productMessage" class="product-message" aria-live="polite"></div>
         <button id="productSubmit" class="btn-primary product-submit" type="submit" {% if not shops %}disabled{% endif %}><i class="fas fa-box"></i> Save Product</button>
     </form>
 </div>
-<script src="/static/scripts/modern_select.js"></script>
+<script src="/static/scripts/modern_select.js?v=5"></script>
 <script src="/static/scripts/create_product.js"></script>
 </body>
 </html>

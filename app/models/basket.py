@@ -4,7 +4,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, Index, Numeric, UniqueConstraint
+from sqlalchemy import ForeignKey, Index, Integer, Numeric, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, PropertiesMixin, TimestampMixin, UUIDPrimaryKeyMixin
@@ -29,7 +29,7 @@ class Basket(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
         ForeignKey("items.uuid", ondelete="RESTRICT"), nullable=False
     )
     price_at_order: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
-    quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3), nullable=False)
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     total_cost: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
 
     order: Mapped[Order] = relationship(back_populates="basket_entries", foreign_keys=[order_uuid])

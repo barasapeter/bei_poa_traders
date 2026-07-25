@@ -36,10 +36,10 @@ class OrderService:
             raise NotFoundError("Customer not found.")
         await self.shop_service.get_shop(customer.business_id, attendant=attendant)
 
-        quantities: dict[UUID, Decimal] = {}
+        quantities: dict[UUID, int] = {}
         for requested in payload.lines:
             quantities[requested.item_uuid] = (
-                quantities.get(requested.item_uuid, Decimal("0"))
+                quantities.get(requested.item_uuid, 0)
                 + requested.quantity
             )
 

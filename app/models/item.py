@@ -4,7 +4,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, Index, Numeric, String, Text
+from sqlalchemy import ForeignKey, Index, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, PropertiesMixin, TimestampMixin, UUIDPrimaryKeyMixin
@@ -33,7 +33,7 @@ class Item(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
     description: Mapped[str | None] = mapped_column(Text)
     unit: Mapped[str] = mapped_column(String(64), nullable=False)
     price: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
-    stock: Mapped[Decimal] = mapped_column(Numeric(14, 3), nullable=False, default=Decimal("0"))
+    stock: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     shop: Mapped[Shop] = relationship(back_populates="items")
     attendant: Mapped[Attendant] = relationship(back_populates="items")

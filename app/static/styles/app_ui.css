@@ -611,6 +611,7 @@ input:focus, textarea:focus {
 .order-form-card { display: grid; gap: 8px; padding: 18px; }
 .order-form-card h2 { margin: 0 0 5px; color: var(--ui-ink); font-size: 13px; }
 .order-form-card h2 > i, .order-form-card h2 > svg { display: none; }
+#noProductsAction[hidden] { display: none !important; }
 .order-form-card input, .order-form-card textarea { width: 100%; padding: 10px 12px; }
 .line-adder { display: grid; grid-template-columns: minmax(0,1fr) 90px auto; gap: 8px; }
 .order-lines { margin-top: 6px; border-top: 1px solid var(--ui-line); }
@@ -952,3 +953,25 @@ input:not([type="hidden"]):not([type="file"]), textarea { font-size: 14px; }
 .global-result-copy strong { font-size: 13px; }
 .global-result-copy small, .global-result > small { font-size: 11px; }
 .global-result-label { font-size: 10px; }
+
+/* Mobile comboboxes open as a visible bottom sheet. Keep this after all
+   general popover rules so desktop positioning cannot push it off-screen. */
+@media (max-width: 600px) {
+    .modern-select-popover {
+        position: fixed !important;
+        inset: auto 12px 12px 12px !important;
+        top: auto !important;
+        right: 12px !important;
+        bottom: max(12px, env(safe-area-inset-bottom)) !important;
+        left: 12px !important;
+        z-index: 3000;
+        width: auto;
+        max-height: min(430px, 68dvh);
+        padding: 8px;
+        overflow-y: auto;
+        border-radius: 16px;
+        box-shadow: 0 0 0 100vmax rgba(15,20,30,.42), 0 14px 35px rgba(16,24,40,.18) !important;
+    }
+    .modern-select-search { position: sticky; top: 0; z-index: 1; min-height: 44px; }
+    .modern-select-option { min-height: 46px; padding: 10px 11px; font-size: 13px; }
+}

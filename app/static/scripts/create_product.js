@@ -18,6 +18,12 @@
             stock: Number(value('productStock')),
             properties: {low_stock_level: Number(value('lowStockLevel') || 10)}
         };
+        if (!Number.isInteger(payload.stock) || payload.stock < 0 ||
+            !Number.isInteger(payload.properties.low_stock_level) ||
+            payload.properties.low_stock_level < 0) {
+            show('Stock values must be whole numbers.', true);
+            return;
+        }
         button.disabled = true;
         try {
             const response = await fetch('/api/v1/items', {

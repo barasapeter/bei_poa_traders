@@ -18,7 +18,7 @@
         grid.innerHTML = items.map(item => `<article class="product-card" data-id="${item.uuid}" data-stock="${item.stock}">
             <div class="product-card-head"><div class="product-icon"><i class="fas fa-box"></i></div><div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.description || 'No description')}</p></div></div>
             <div class="product-numbers"><div><span>Price</span><strong>${money(item.price)}</strong></div><div><span>Stock</span><strong class="${Number(item.stock) <= Number(item.properties?.low_stock_level ?? 10) ? 'stock-low' : ''}">${item.stock} ${escapeHtml(item.unit)}</strong></div></div>
-            <div class="product-edit"><label>Price<input class="edit-price" type="number" min="0" step="0.01" value="${item.price}" /></label><label>Stock<input class="edit-stock" type="number" min="0" step="0.001" value="${item.stock}" /></label></div>
+            <div class="product-edit"><label>Price<input class="edit-price" type="number" min="0" step="0.01" value="${item.price}" /></label><label>Stock<input class="edit-stock" type="number" min="0" step="1" inputmode="numeric" value="${item.stock}" /></label></div>
             <div class="product-actions"><button class="save-product"><i class="fas fa-save"></i> Save</button><button class="delete-product" aria-label="Delete ${escapeHtml(item.name)}"><i class="fas fa-trash"></i></button></div>
         </article>`).join('');
     }
@@ -43,6 +43,10 @@
         if (save) {
             const newStock = Number(card.querySelector('.edit-stock').value);
             const oldStock = Number(card.dataset.stock);
+            if (!Number.isInteger(newStock) || newStock < 0) {
+                window.showToast?.('Stock must be a whole number.', 'error');
+                return;
+            }
             if (newStock < oldStock) {
                 const confirmed = await window.appConfirm({
                     title: 'Reduce recorded stock?',

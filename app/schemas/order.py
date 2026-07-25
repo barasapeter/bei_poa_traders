@@ -10,7 +10,7 @@ from app.models.order import OrderStage
 
 class OrderLineCreate(BaseModel):
     item_uuid: UUID
-    quantity: Decimal = Field(gt=0, decimal_places=3)
+    quantity: int = Field(gt=0)
 
 
 class OrderCreate(BaseModel):
@@ -40,7 +40,7 @@ class OrderLineRead(BaseModel):
     item_name: str
     unit: str
     price_at_order: Decimal
-    quantity: Decimal
+    quantity: int
     total_cost: Decimal
 
 

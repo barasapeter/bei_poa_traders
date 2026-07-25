@@ -12,7 +12,7 @@ class ItemBase(BaseModel):
     description: str | None = Field(default=None, max_length=2000)
     unit: str = Field(min_length=1, max_length=64)
     price: Decimal = Field(ge=0, decimal_places=2)
-    stock: Decimal = Field(default=Decimal("0"), ge=0, decimal_places=3)
+    stock: int = Field(default=0, ge=0)
     properties: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("name", "description", "unit", mode="before")
@@ -32,7 +32,7 @@ class ItemUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=2000)
     unit: str | None = Field(default=None, min_length=1, max_length=64)
     price: Decimal | None = Field(default=None, ge=0, decimal_places=2)
-    stock: Decimal | None = Field(default=None, ge=0, decimal_places=3)
+    stock: int | None = Field(default=None, ge=0)
     properties: dict[str, Any] | None = None
 
 

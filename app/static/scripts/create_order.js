@@ -4,6 +4,7 @@
     const itemSelect = document.getElementById('orderItem');
     const quantityInput = document.getElementById('orderQuantity');
     const addButton = document.getElementById('addOrderLine');
+    const noProductsAction = document.getElementById('noProductsAction');
     const linesContainer = document.getElementById('orderLines');
     const totalElement = document.getElementById('orderTotal');
     const submitButton = document.getElementById('createOrderButton');
@@ -91,6 +92,7 @@
             customerSelect.disabled = true;
             itemSelect.disabled = true;
             addButton.disabled = true;
+            noProductsAction.hidden = true;
             return;
         }
         try {
@@ -104,6 +106,7 @@
             customerSelect.disabled = false;
             itemSelect.disabled = !items.length;
             addButton.disabled = !items.length;
+            noProductsAction.hidden = Boolean(items.length);
             applySingleOption(customerSelect, matchingCustomers, 'Customer');
             applySingleOption(itemSelect, items, 'Product');
             renderLines();
@@ -115,8 +118,8 @@
     addButton?.addEventListener('click', function () {
         const item = items.find(candidate => candidate.uuid === itemSelect.value);
         const quantity = Number(quantityInput.value);
-        if (!item || !Number.isFinite(quantity) || quantity <= 0) {
-            showMessage('Select a product and enter a valid quantity.', true);
+        if (!item || !Number.isInteger(quantity) || quantity <= 0) {
+            showMessage('Select a product and enter a whole-number quantity.', true);
             return;
         }
         if (quantity > Number(item.stock)) {
