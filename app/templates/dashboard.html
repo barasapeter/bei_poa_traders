@@ -50,12 +50,12 @@
 
         <div class="action-bar">
             <div>
-                {% if shops %}<span class="status-badge"><i class="fas fa-circle-check"></i> Business ready</span>
+                {% if shops %}<span class="status-badge"><i class="fas fa-circle-check"></i> Online</span>
                 {% else %}<span class="status-badge pending"><i class="fas fa-triangle-exclamation"></i> Create a shop to begin</span>{% endif %}
             </div>
             <div class="dashboard-actions">
-                <button class="btn-secondary" data-href="/customers/create"><i class="fas fa-user-plus"></i> Add customer</button>
-                <button class="btn-primary" data-href="/orders/create"><i class="fas fa-plus"></i> Create order</button>
+                <button class="btn-secondary" data-href="/customers"><i class="fas fa-user-plus"></i> Customers</button>
+                <button class="btn-primary" data-href="/orders"><i class="fas fa-plus"></i> Orders</button>
             </div>
         </div>
 
@@ -69,6 +69,7 @@
                             <span class="order-id">{{ order.uuid|string|truncate(8, True, '')|upper }}</span>
                             <span class="order-customer">{{ order.customer_name }}</span>
                             <span class="order-product">{{ order.created_at.strftime("%d %b %Y, %H:%M") }}</span>
+                            <span class="order-attendant">Created by {{ order.attendant_name }}</span>
                         </div>
                         <div class="order-meta"><span class="order-amount">KES {{ "{:,.2f}".format(order.total) }}</span><span class="status-badge {{ order.stage.value }}">{{ order.stage.value|capitalize }}</span></div>
                     </div>

@@ -114,12 +114,12 @@
             const paid = recordedPayment !== undefined && recordedPayment !== null;
             const paymentContext = paid
                 ? `${money(order.total)} order total${Math.abs(adjustment) >= .005 ? ` · ${adjustment < 0 ? 'Discount' : 'Tip'} ${money(Math.abs(adjustment))}` : ''}`
-                : `Handled by ${escapeHtml(order.attendant_name)}`;
+                : '';
             return `<article class="order-card" data-id="${order.uuid}">
                 <div class="order-card-head"><div><small>${order.uuid.slice(0, 8).toUpperCase()}</small><h3>${escapeHtml(order.customer_name)}</h3><p>${new Date(order.created_at).toLocaleString()}</p></div><span class="status-badge ${order.stage}">${order.stage}</span></div>
                 ${stageStrip}
                 <ul class="order-card-lines">${lines}</ul>
-                <div class="order-card-foot"><div><span>${paid ? 'Payment recorded' : 'Order total'}</span><strong>${money(paid ? recordedPayment : order.total)}</strong><small>${paymentContext}</small></div>${next ? `<button class="btn-primary stage-action ${next === 'shipped' ? 'elevated-action' : ''}" data-stage="${next}">${action}</button>` : ''}</div>
+                <div class="order-card-foot"><div><span>${paid ? 'Payment recorded' : 'Order total'}</span><strong>${money(paid ? recordedPayment : order.total)}</strong>${paymentContext ? `<small>${paymentContext}</small>` : ''}<small>Created by ${escapeHtml(order.attendant_name)}</small></div>${next ? `<button class="btn-primary stage-action ${next === 'shipped' ? 'elevated-action' : ''}" data-stage="${next}">${action}</button>` : ''}</div>
             </article>`;
         }).join('');
     }

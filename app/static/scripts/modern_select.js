@@ -8,7 +8,10 @@
         control.className = 'modern-select';
         control.innerHTML = `
             <button type="button" class="modern-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                <span class="modern-select-value"></span><span class="modern-select-chevron" aria-hidden="true"></span>
+                <span class="modern-select-value"></span>
+                <svg class="modern-select-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m8 9 4-4 4 4M16 15l-4 4-4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
             </button>
             <div class="modern-select-popover" hidden>
                 <label class="modern-select-search">

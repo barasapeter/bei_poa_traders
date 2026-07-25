@@ -490,6 +490,7 @@ input:focus, textarea:focus {
 .order-id { color: #929bac; font: 600 9px/1.3 var(--ui-font); }
 .order-customer, .stock-product { overflow: hidden; color: var(--ui-ink); font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .order-product, .stock-sku { color: var(--ui-muted); font-size: 10px; }
+.order-attendant { color: #8a94a5; font-size: 10px; font-weight: 550; }
 .order-meta, .stock-meta { display: grid; justify-items: end; gap: 5px; }
 .order-amount, .stock-qty { color: var(--ui-ink); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; padding: 16px; }
@@ -933,6 +934,7 @@ input:not([type="hidden"]):not([type="file"]), textarea { font-size: 14px; }
 .card-header h3 { font-size: 15px; }
 .order-customer, .stock-product, .cashier-name h3, .shop-details h3 { font-size: 14px; }
 .order-product, .stock-sku, .cashier-info p, .shop-details p, .shop-details small { font-size: 12px; }
+.order-attendant { font-size: 11px; }
 .order-amount, .stock-qty { font-size: 13px; }
 .status-badge, .cashier-status { min-height: 26px; padding: 4px 8px !important; font-size: 11px !important; }
 .order-filter, .cashier-filter { min-height: 36px; padding: 7px 12px !important; font-size: 12px; }

@@ -77,9 +77,11 @@ class DashboardRepository:
                 Order.status,
                 Order.created_at,
                 Customer.name.label("customer_name"),
+                Attendant.name.label("attendant_name"),
                 effective_total.label("total"),
             )
             .join(Customer, Order.customer_uuid == Customer.uuid)
+            .join(Attendant, Order.attendant_uuid == Attendant.uuid)
             .outerjoin(basket_totals, basket_totals.c.order_uuid == Order.uuid)
             .where(Customer.business_id.in_(shop_ids))
             .order_by(Order.created_at.desc())
