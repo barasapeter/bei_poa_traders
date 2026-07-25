@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · Create Customer</title>
+    <link rel="stylesheet" href="/static/styles/create_cashier.css" />
+    <link rel="stylesheet" href="/static/styles/create_customer.css" />
+    <link rel="stylesheet" href="/static/styles/modern_select.css" />
+    <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="/static/scripts/lucide_icons.js" defer></script>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-left">
+            <div class="brand"><i class="fas fa-cubes"></i><span>Bei Poa Traders</span></div>
+            <div class="tagline"><i class="fas fa-user-plus"></i> Record a new customer</div>
+            <div class="illustration"><i class="fas fa-user"></i> <i class="fas fa-store"></i> <i class="fas fa-handshake"></i></div>
+        </div>
+        <div class="login-right">
+            <div class="header">
+                <a class="back-link" href="/customers"><i class="fas fa-arrow-left"></i> Customers</a>
+                <h3>Customer Details</h3>
+                <p>Enter the information supplied to the attendant.</p>
+            </div>
+            {% if not shops %}
+            <div class="setup-warning"><i class="fas fa-triangle-exclamation"></i> No shop is assigned to this account. Ask an administrator to configure one before adding customers.</div>
+            {% endif %}
+            <form id="createCustomerForm" autocomplete="off">
+                {% if shops|length != 1 %}
+                <div class="form-group">
+                    <label for="shop">Shop *</label>
+                    <div class="input-wrap"><i class="fas fa-store"></i>
+                        <select id="shop" required {% if not shops %}disabled{% endif %}>
+                            <option value="">Select shop</option>
+                            {% for shop in shops %}<option value="{{ shop.uuid }}" {% if shops|length == 1 %}selected{% endif %}>{{ shop.name }}{% if shop.location %} · {{ shop.location }}{% endif %}</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+                {% else %}
+                <input id="shop" type="hidden" value="{{ shops[0].uuid }}" />
+                {% endif %}
+                <div class="form-group"><label for="name">Full Name *</label><div class="input-wrap"><i class="fas fa-user"></i><input id="name" maxlength="255" required placeholder="Customer's full name" /></div></div>
+                <div class="form-group"><label for="idNumber">ID Number</label><div class="input-wrap"><i class="fas fa-id-card"></i><input id="idNumber" maxlength="64" placeholder="Optional identification number" /></div></div>
+                <div class="form-group"><label for="businessName">Business Name</label><div class="input-wrap"><i class="fas fa-briefcase"></i><input id="businessName" maxlength="255" placeholder="Optional business name" /></div></div>
+                <div class="form-group"><label for="location">Location</label><div class="input-wrap"><i class="fas fa-location-dot"></i><input id="location" maxlength="255" placeholder="Area, town or address" /></div></div>
+                <div class="form-group"><label for="phone">Phone</label><div class="input-wrap"><i class="fas fa-phone"></i><input id="phone" maxlength="40" placeholder="Customer's phone number" /></div></div>
+                <div class="form-group"><label for="notes">Notes</label><div class="input-wrap"><i class="fas fa-note-sticky"></i><input id="notes" maxlength="500" placeholder="Optional attendant notes" /></div></div>
+                <button type="submit" class="login-btn" id="submitBtn" {% if not shops %}disabled{% endif %}><i class="fas fa-user-plus"></i> Save Customer</button>
+                <div class="error-container"><div class="error-box" id="errorBox"><i class="fas fa-circle-exclamation"></i><span id="errorMessage"></span></div></div>
+                <div class="success-container"><div class="success-box" id="successBox"><i class="fas fa-check-circle"></i><span>Customer saved successfully.</span></div></div>
+            </form>
+            <div class="footer-note"><i class="fas fa-user-shield"></i> Customer records are managed entirely by attendants.</div>
+        </div>
+    </div>
+    <script src="/static/scripts/modern_select.js"></script>
+    <script src="/static/scripts/create_customer.js"></script>
+</body>
+</html>

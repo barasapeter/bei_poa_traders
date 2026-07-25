@@ -1,0 +1,18 @@
+.customer-panel { background: #fff; border: 1px solid #edf2f7; border-radius: 22px; overflow: hidden; }
+.customer-header, .customer-row { display: grid; grid-template-columns: 1.4fr 1.1fr 1fr .9fr 70px; gap: 1rem; align-items: center; padding: 1rem 1.4rem; }
+.customer-header { background: #f8fafc; color: #3A5A80; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.customer-row { border-top: 1px solid #f1f5f9; color: #2D3748; font-size: .9rem; }
+.customer-row strong, .customer-row small { display: block; }
+.customer-row strong { color: #1A2B4C; }
+.customer-row small { color: #8ba0bc; margin-top: .25rem; }
+.row-actions button { border: 0; border-radius: 9px; padding: .55rem; color: #b33a34; background: #fef2f2; cursor: pointer; }
+.empty-state { padding: 4rem 1rem; text-align: center; color: #8ba0bc; }
+.empty-state i { font-size: 2rem; color: #F59B5B; margin-bottom: .8rem; }
+.empty-state a { display: inline-block; margin-top: .7rem; color: #3A5A80; }
+.empty-state.error i { color: #b33a34; }
+@media (max-width: 820px) {
+    .customer-header { display: none; }
+    .customer-row { grid-template-columns: 1fr auto; }
+    .customer-row > div:nth-child(2), .customer-row > div:nth-child(3), .customer-row > div:nth-child(4) { grid-column: 1; }
+    .customer-row .row-actions { grid-column: 2; grid-row: 1; }
+}

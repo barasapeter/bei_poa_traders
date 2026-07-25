@@ -1,0 +1,92 @@
+(function () {
+    const grid = document.getElementById('productGrid');
+    const search = document.getElementById('productSearch');
+    let timer;
+    function escapeHtml(value) {
+        const node = document.createElement('span');
+        node.textContent = value ?? '';
+        return node.innerHTML;
+    }
+    function money(value) {
+        return `KES ${Number(value).toLocaleString('en-KE', {minimumFractionDigits: 2})}`;
+    }
+    function render(items) {
+        if (!items.length) {
+            grid.innerHTML = '<div class="product-empty"><i class="fas fa-box-open"></i><p>No products found.</p><a href="/products/create">Add the first product</a></div>';
+            return;
+        }
+        grid.innerHTML = items.map(item => `<article class="product-card" data-id="${item.uuid}" data-stock="${item.stock}">
+            <div class="product-card-head"><div class="product-icon"><i class="fas fa-box"></i></div><div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.description || 'No description')}</p></div></div>
+            <div class="product-numbers"><div><span>Price</span><strong>${money(item.price)}</strong></div><div><span>Stock</span><strong class="${Number(item.stock) <= Number(item.properties?.low_stock_level ?? 10) ? 'stock-low' : ''}">${item.stock} ${escapeHtml(item.unit)}</strong></div></div>
+            <div class="product-edit"><label>Price<input class="edit-price" type="number" min="0" step="0.01" value="${item.price}" /></label><label>Stock<input class="edit-stock" type="number" min="0" step="0.001" value="${item.stock}" /></label></div>
+            <div class="product-actions"><button class="save-product"><i class="fas fa-save"></i> Save</button><button class="delete-product" aria-label="Delete ${escapeHtml(item.name)}"><i class="fas fa-trash"></i></button></div>
+        </article>`).join('');
+    }
+    async function load() {
+        try {
+            const response = await fetch(`/api/v1/items?search=${encodeURIComponent(search.value.trim())}`);
+            if (!response.ok) throw new Error();
+            render(await response.json());
+        } catch (_) {
+            grid.innerHTML = '<div class="product-empty error"><i class="fas fa-circle-exclamation"></i><p>Products could not be loaded.</p></div>';
+        }
+    }
+    search?.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(load, 250);
+    });
+    grid?.addEventListener('click', async function (event) {
+        const card = event.target.closest('.product-card');
+        if (!card) return;
+        const save = event.target.closest('.save-product');
+        const remove = event.target.closest('.delete-product');
+        if (save) {
+            const newStock = Number(card.querySelector('.edit-stock').value);
+            const oldStock = Number(card.dataset.stock);
+            if (newStock < oldStock) {
+                const confirmed = await window.appConfirm({
+                    title: 'Reduce recorded stock?',
+                    message: `Stock will decrease from ${oldStock} to ${newStock}. Use checkout for customer collections.`,
+                    confirmLabel: 'Update stock',
+                    tone: 'primary'
+                });
+                if (!confirmed) return;
+            }
+            save.disabled = true;
+            const response = await fetch(`/api/v1/items/${card.dataset.id}`, {
+                method: 'PATCH',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({price: Number(card.querySelector('.edit-price').value), stock: Number(card.querySelector('.edit-stock').value)})
+            });
+            if (response.ok) {
+                window.showToast?.('Product updated.', 'success');
+                load();
+            } else {
+                save.disabled = false;
+                const data = await response.json();
+                window.showToast?.(data.detail || 'Product could not be updated.', 'error');
+            }
+        }
+        if (remove) {
+            const confirmed = await window.appConfirm({
+                title: 'Delete this product?',
+                message: 'This permanently removes the product. Products already used in orders cannot be deleted.',
+                confirmLabel: 'Delete product',
+                tone: 'danger',
+                requirePassword: true
+            });
+            if (!confirmed) return;
+            remove.disabled = true;
+            const response = await fetch(`/api/v1/items/${card.dataset.id}`, {method: 'DELETE'});
+            if (response.ok) {
+                card.remove();
+                window.showToast?.('Product removed.', 'success');
+            } else {
+                remove.disabled = false;
+                const data = await response.json();
+                window.showToast?.(data.detail || 'Products with order history cannot be deleted.', 'error');
+            }
+        }
+    });
+    load();
+})();

@@ -1,0 +1,16 @@
+.shop-form-card { display: grid; grid-template-columns: minmax(220px, .7fr) 1.3fr; gap: 2rem; background: #fff; border: 1px solid #edf2f7; border-radius: 22px; padding: 1.5rem; margin-bottom: 2rem; }
+.shop-form-card h2 { color: #1A2B4C; font-size: 1.2rem; }
+.shop-form-card p { color: #8ba0bc; margin-top: .4rem; line-height: 1.5; }
+.shop-form-card form { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 1rem; }
+.shop-field label { display: block; font-size: .8rem; font-weight: 600; color: #3A5A80; margin-bottom: .4rem; }
+.shop-field input { width: 100%; border: 1px solid #D1D9E6; border-radius: 12px; padding: .78rem 1rem; outline: 0; font: inherit; }
+.shop-field input:focus { border-color: #3A5A80; box-shadow: 0 0 0 3px rgba(58,90,128,.1); }
+.shop-message { display: none; grid-column: 2; padding: .7rem 1rem; border-radius: 10px; }
+.shop-message.show { display: block; }.shop-message.success { background: #e6f7ed; color: #0b6e3b; }.shop-message.error { background: #fef2f2; color: #991b1b; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; }
+.shop-card { position: relative; display: flex; align-items: flex-start; gap: 1rem; background: #fff; border: 1px solid #edf2f7; border-radius: 20px; padding: 1.4rem; }
+.shop-icon { width: 48px; height: 48px; display: grid; place-items: center; background: #fff4eb; color: #F59B5B; border-radius: 14px; }
+.shop-details h3 { color: #1A2B4C; font-size: 1rem; }.shop-details p { color: #3A5A80; font-size: .85rem; margin: .45rem 0; }.shop-details small { color: #8ba0bc; }
+.shop-delete { position: absolute; top: 1rem; right: 1rem; border: 0; border-radius: 9px; padding: .5rem; background: #fef2f2; color: #b33a34; cursor: pointer; }
+.shop-empty { grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: #8ba0bc; }.shop-empty i { font-size: 2.3rem; color: #F59B5B; margin-bottom: 1rem; }.shop-empty h3 { color: #1A2B4C; margin-bottom: .4rem; }
+@media (max-width: 900px) { .shop-form-card { grid-template-columns: 1fr; }.shop-form-card form { grid-template-columns: 1fr; }.shop-message { grid-column: 1; } }

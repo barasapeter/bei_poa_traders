@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · Shops</title>
+    <link rel="stylesheet" href="/static/styles/dashboard.css" />
+    <link rel="stylesheet" href="/static/styles/shops.css" />
+    <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="/static/scripts/lucide_icons.js" defer></script>
+</head>
+<body>
+<div class="page-wrapper">
+    {% include "_app_sidebar.html" %}
+    <main class="main">
+        <header class="top-bar"><div class="top-bar-left"><button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation"></button><h1><i class="fas fa-store"></i> Shops</h1></div></header>
+        {% if role == 'admin' and not shops %}
+        <section class="shop-form-card">
+            <div><h2>Create a shop</h2><p>Add a business location before recording products and customers.</p></div>
+            <form id="shopForm">
+                <div class="shop-field"><label for="shopName">Shop name *</label><input id="shopName" maxlength="255" required placeholder="e.g. Industrial Area Branch" /></div>
+                <div class="shop-field"><label for="shopLocation">Location</label><input id="shopLocation" maxlength="255" placeholder="Town, area or address" /></div>
+                <button class="btn-primary" id="shopSubmit" type="submit"><i class="fas fa-plus"></i> Create Shop</button>
+            </form>
+            <div id="shopMessage" class="shop-message" aria-live="polite"></div>
+        </section>
+        {% elif role == 'admin' %}
+        <div class="shop-message show success"><i class="fas fa-circle-check"></i> Your account is configured for one shop. Manage it below.</div>
+        {% endif %}
+        <section class="shop-grid" id="shopList">
+            {% for shop in shops %}
+            <article class="shop-card" data-id="{{ shop.uuid }}">
+                <div class="shop-icon"><i class="fas fa-store"></i></div>
+                <div class="shop-details"><h3>{{ shop.name }}</h3><p><i class="fas fa-location-dot"></i> {{ shop.location or "Location not specified" }}</p><small>Created {{ shop.created_at.strftime("%d %b %Y") }}</small></div>
+                {% if role == 'admin' %}<button class="shop-delete" aria-label="Delete {{ shop.name }}"><i class="fas fa-trash"></i></button>{% endif %}
+            </article>
+            {% else %}
+            <div class="shop-empty"><i class="fas fa-store-slash"></i><h3>No shops yet</h3><p>Create your first shop to start managing customers and inventory.</p></div>
+            {% endfor %}
+        </section>
+    </main>
+</div>
+<script src="/static/scripts/dashboard.js"></script>
+<script src="/static/scripts/shops.js"></script>
+</body>
+</html>

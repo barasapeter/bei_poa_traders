@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · New Order</title>
+    <link rel="stylesheet" href="/static/styles/dashboard.css" />
+    <link rel="stylesheet" href="/static/styles/orders.css" />
+    <link rel="stylesheet" href="/static/styles/modern_select.css" />
+    <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="/static/scripts/lucide_icons.js" defer></script>
+</head>
+<body>
+<div class="order-create-page">
+    <header class="order-create-header">
+        <a href="/orders"><i class="fas fa-arrow-left"></i> Orders</a>
+        <div><h1>New Order</h1><p>Record the customer's requested goods.</p></div>
+    </header>
+    {% if not shops %}
+    <div class="order-notice error"><i class="fas fa-triangle-exclamation"></i> No shop is assigned to this account. Create or assign a shop first.</div>
+    {% endif %}
+    <form id="orderForm" class="order-create-grid">
+        <section class="order-form-card">
+            <h2><i class="fas fa-user"></i> Customer</h2>
+            {% if shops|length != 1 %}
+            <label for="orderShop">Shop *</label>
+            <select id="orderShop" required {% if not shops %}disabled{% endif %}>
+                <option value="">Select shop</option>
+                {% for shop in shops %}<option value="{{ shop.uuid }}">{{ shop.name }}</option>{% endfor %}
+            </select>
+            {% else %}
+            <input id="orderShop" type="hidden" value="{{ shops[0].uuid }}" />
+            {% endif %}
+            <label for="orderCustomer">Customer *</label>
+            <select id="orderCustomer" required disabled><option value="">Select a shop first</option></select>
+            <a href="/customers/create" class="order-inline-link"><i class="fas fa-user-plus"></i> Add customer</a>
+            <label for="orderNotes">Order notes</label>
+            <textarea id="orderNotes" maxlength="1000" rows="3" placeholder="Pickup, driver or delivery instructions"></textarea>
+        </section>
+        <section class="order-form-card products-card">
+            <h2><i class="fas fa-boxes"></i> Products</h2>
+            <div class="line-adder">
+                <select id="orderItem" disabled><option value="">Select a shop first</option></select>
+                <input id="orderQuantity" type="number" min="0.001" step="0.001" value="1" aria-label="Quantity" />
+                <button id="addOrderLine" type="button" class="btn-primary" disabled><i class="fas fa-plus"></i> Add</button>
+            </div>
+            <div id="orderLines" class="order-lines"><div class="line-empty">No products added.</div></div>
+            <div class="order-total"><span>Total</span><strong id="orderTotal">KES 0.00</strong></div>
+        </section>
+        <div id="orderMessage" class="order-notice" aria-live="polite"></div>
+        <button id="createOrderButton" class="btn-primary create-order-button" type="submit" disabled><i class="fas fa-receipt"></i> Place Order</button>
+    </form>
+</div>
+<script src="/static/scripts/dashboard.js"></script>
+<script src="/static/scripts/modern_select.js"></script>
+<script src="/static/scripts/create_order.js"></script>
+</body>
+</html>

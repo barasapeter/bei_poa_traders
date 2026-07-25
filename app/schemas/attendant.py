@@ -1,6 +1,6 @@
 # app/schemas/attendant.py
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
@@ -56,3 +56,23 @@ class LoginRequest(BaseModel):
 class LoginResponse(BaseModel):
     status: str = "Accepted"
     attendant: str
+
+
+class CashierRead(BaseModel):
+    uuid: UUID
+    name: str
+    id_number: str
+    avatar_image_url: str | None
+    status: str
+    main_phone: str | None = None
+    other_phone: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class CashierStatusUpdate(BaseModel):
+    status: Literal["active", "disabled"]
+
+
+class ElevationRequest(BaseModel):
+    password: SecretStr = Field(min_length=8, max_length=128)

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · New Product</title>
+    <link rel="stylesheet" href="/static/styles/dashboard.css" />
+    <link rel="stylesheet" href="/static/styles/modern_select.css" />
+    <link rel="stylesheet" href="/static/styles/products.css" />
+    <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="/static/scripts/lucide_icons.js" defer></script>
+</head>
+<body>
+<div class="product-create-page">
+    <header class="product-create-header"><a href="/products"><i class="fas fa-arrow-left"></i> Products</a><div><h1>New Product</h1><p>Add stock that attendants can use when creating orders.</p></div></header>
+    {% if not shops %}<div class="product-message show error">No shop is assigned to this account. Create or assign a shop first.</div>{% endif %}
+    <form id="productForm" class="product-form">
+        {% if shops|length != 1 %}
+        <div class="product-field"><label for="productShop">Shop *</label><select id="productShop" required {% if not shops %}disabled{% endif %}><option value="">Select shop</option>{% for shop in shops %}<option value="{{ shop.uuid }}">{{ shop.name }}</option>{% endfor %}</select></div>
+        {% else %}
+        <input id="productShop" type="hidden" value="{{ shops[0].uuid }}" />
+        {% endif %}
+        <div class="product-field"><label for="productName">Product name *</label><input id="productName" maxlength="255" required placeholder="e.g. Cement 50kg" /></div>
+        <div class="product-field wide"><label for="productDescription">Description</label><textarea id="productDescription" maxlength="2000" rows="3" placeholder="Optional product details"></textarea></div>
+        <div class="product-field"><label for="productUnit">Unit *</label><input id="productUnit" maxlength="64" required placeholder="bags, kg, pieces…" /></div>
+        <div class="product-field"><label for="productPrice">Selling price (KES) *</label><input id="productPrice" type="number" min="0" step="0.01" required placeholder="0.00" /></div>
+        <div class="product-field"><label for="productStock">Opening stock *</label><input id="productStock" type="number" min="0" step="0.001" required value="0" /></div>
+        <div class="product-field"><label for="lowStockLevel">Low-stock level</label><input id="lowStockLevel" type="number" min="0" step="0.001" value="10" /></div>
+        <div id="productMessage" class="product-message" aria-live="polite"></div>
+        <button id="productSubmit" class="btn-primary product-submit" type="submit" {% if not shops %}disabled{% endif %}><i class="fas fa-box"></i> Save Product</button>
+    </form>
+</div>
+<script src="/static/scripts/modern_select.js"></script>
+<script src="/static/scripts/create_product.js"></script>
+</body>
+</html>

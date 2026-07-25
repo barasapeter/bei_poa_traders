@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Request, status
 from pydantic import BaseModel
 
 from app.api.v1.dependencies.services import get_attendant_service
+from app.schemas.attendant import ElevationRequest
 from app.services.attendant_service import AttendantService
 
 router = APIRouter()
@@ -44,3 +45,15 @@ async def logout_attendant(
     service: AttendantService = Depends(get_attendant_service),
 ) -> None:
     service.logout_attendant(request=request)
+
+
+@router.post("/elevate", status_code=status.HTTP_204_NO_CONTENT)
+async def elevate_session(
+    payload: ElevationRequest,
+    request: Request,
+    service: AttendantService = Depends(get_attendant_service),
+) -> None:
+    await service.elevate_session(
+        request=request,
+        password=payload.password.get_secret_value(),
+    )

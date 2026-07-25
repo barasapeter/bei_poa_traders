@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.attendant import Attendant
+from app.models.attendant import Attendant, AttendantRole
 
 
 class AttendantRepository:
@@ -31,6 +33,17 @@ class AttendantRepository:
             .order_by(Attendant.created_at.desc())
             .limit(limit)
             .offset(offset)
+        )
+        return list(result.scalars())
+
+    async def list_cashiers_by_owner(self, owner_id: UUID) -> list[Attendant]:
+        result = await self.session.execute(
+            select(Attendant)
+            .where(
+                Attendant.role == AttendantRole.CASHIER,
+                Attendant.properties["created_by"].astext == str(owner_id),
+            )
+            .order_by(Attendant.created_at.desc())
         )
         return list(result.scalars())
 

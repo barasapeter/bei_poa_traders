@@ -1,0 +1,61 @@
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.item import Item
+
+
+class ItemRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def get(self, item_id: UUID, *, for_update: bool = False) -> Item | None:
+        statement = select(Item).where(Item.uuid == item_id)
+        if for_update:
+            statement = statement.with_for_update()
+        result = await self.session.execute(statement)
+        return result.scalar_one_or_none()
+
+    async def create(self, item: Item) -> Item:
+        self.session.add(item)
+        await self.session.commit()
+        await self.session.refresh(item)
+        return item
+
+    async def get_by_shop_and_name(
+        self, *, shop_id: UUID, name: str
+    ) -> Item | None:
+        result = await self.session.execute(
+            select(Item).where(
+                Item.shop_uuid == shop_id,
+                Item.name.ilike(name),
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def list_by_shop(self, shop_id: UUID) -> list[Item]:
+        result = await self.session.execute(
+            select(Item).where(Item.shop_uuid == shop_id).order_by(Item.name)
+        )
+        return list(result.scalars())
+
+    async def list_by_shops(
+        self, shop_ids: list[UUID], *, search: str | None = None
+    ) -> list[Item]:
+        statement = select(Item).where(Item.shop_uuid.in_(shop_ids))
+        if search:
+            statement = statement.where(Item.name.ilike(f"%{search.strip()}%"))
+        result = await self.session.execute(
+            statement.order_by(Item.name, Item.created_at.desc())
+        )
+        return list(result.scalars())
+
+    async def update(self, item: Item) -> Item:
+        await self.session.commit()
+        await self.session.refresh(item)
+        return item
+
+    async def delete(self, item: Item) -> None:
+        await self.session.delete(item)
+        await self.session.commit()

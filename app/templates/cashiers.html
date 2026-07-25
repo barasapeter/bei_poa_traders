@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · Cashiers</title>
+    <link rel="stylesheet" href="/static/styles/dashboard.css" />
+    <link rel="stylesheet" href="/static/styles/cashiers.css" />
+    <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="/static/scripts/lucide_icons.js" defer></script>
+</head>
+<body>
+<div class="page-wrapper">
+    {% include "_app_sidebar.html" %}
+    <main class="main">
+        <header class="top-bar">
+            <div class="top-bar-left"><button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation"></button><h1><i class="fas fa-user-shield"></i> Cashiers</h1></div>
+            <a href="/cashiers/create" class="btn-secondary"><i class="fas fa-user-plus"></i> Add teammate</a>
+        </header>
+        <section class="cashier-summary">
+            <div><span>All Cashiers</span><strong id="cashierTotal">0</strong></div>
+            <div><span>Active</span><strong id="cashierActive">0</strong></div>
+            <div><span>Awaiting Activation</span><strong id="cashierInactive">0</strong></div>
+            <div><span>Disabled</span><strong id="cashierDisabled">0</strong></div>
+        </section>
+        <div class="cashier-filters">
+            <button class="cashier-filter active" data-status="">All</button>
+            <button class="cashier-filter" data-status="active">Active</button>
+            <button class="cashier-filter" data-status="inactive">Awaiting Activation</button>
+            <button class="cashier-filter" data-status="disabled">Disabled</button>
+        </div>
+        <section id="cashierGrid" class="cashier-grid" aria-live="polite"><div class="cashier-empty"><i class="fas fa-spinner fa-spin"></i><p>Loading cashiers…</p></div></section>
+    </main>
+</div>
+<script src="/static/scripts/dashboard.js"></script>
+<script src="/static/scripts/cashiers.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-header">
+        <a class="sidebar-profile" href="/update/profile" aria-label="View profile">
+            {% if attendant.avatar_image_url %}
+            <img src="{{ attendant.avatar_image_url }}" alt="{{ attendant.name }}" />
+            {% else %}
+            <span class="sidebar-profile-initial">{{ attendant.name[:1]|upper }}</span>
+            {% endif %}
+            <span class="sidebar-profile-copy"><strong>{{ attendant.name }}</strong><small>{{ role|capitalize }}</small></span>
+        </a>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Close navigation">
+            <span class="close-glyph" aria-hidden="true"></span>
+        </button>
+    </div>
+
+    <nav class="sidebar-nav">
+        <span class="nav-section-label">Workspace</span>
+        <a href="/dashboard"><i class="fas fa-chart-pie"></i><span>Overview</span></a>
+        <a href="/orders"><i class="fas fa-receipt"></i><span>Orders</span></a>
+        <a href="/products"><i class="fas fa-box"></i><span>Products</span></a>
+        <a href="/customers"><i class="fas fa-address-book"></i><span>Customers</span></a>
+        {% if role == 'admin' %}
+        <span class="nav-section-label">Business</span>
+        <a href="/cashiers"><i class="fas fa-user-group"></i><span>Team</span></a>
+        <a href="/shops"><i class="fas fa-shop"></i><span>Shops</span></a>
+        {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+        <button class="logout-btn sidebar-logout" id="logoutBtn"><i class="fas fa-arrow-right-from-bracket"></i><span>Sign out</span></button>
+    </div>
+</aside>

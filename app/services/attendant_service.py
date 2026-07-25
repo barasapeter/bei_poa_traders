@@ -15,6 +15,10 @@ from app.repositories.attendant_repository import AttendantRepository
 from app.schemas.attendant import AttendantCreate, AttendantUpdate
 
 SESSION_EXPIRY_MINUTES = 30
+ELEVATION_EXPIRY_MINUTES = 5
+ACCOUNT_SUSPENDED_DETAIL = (
+    "This account is suspended. Contact an administrator to restore access."
+)
 AVATAR_DIR = Path("app/static/images/avatars")
 ID_DIR = Path("app/static/images/id_images")
 
@@ -79,6 +83,16 @@ class AttendantService:
 
         return attendant
 
+    async def get_session_attendant(self, *, request: Request) -> Attendant | None:
+        """Return the session account without applying the active-account guard."""
+        attendant_id = request.session.get("attendant_id")
+        if not isinstance(attendant_id, str):
+            return None
+        try:
+            return await self.attendant_repository.get(UUID(attendant_id))
+        except ValueError:
+            return None
+
     async def authenticate_attendant(
         self,
         *,
@@ -92,6 +106,12 @@ class AttendantService:
 
         if not verify_password(password, attendant.hashed_password):
             return None
+
+        if attendant.properties.get("account") == "disabled":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=ACCOUNT_SUSPENDED_DETAIL,
+            )
 
         return attendant
 
@@ -149,6 +169,16 @@ class AttendantService:
                 detail="The account associated with this session no longer exists.",
             )
 
+        # Account state is checked on every authenticated request so suspending an
+        # already signed-in cashier takes effect immediately. Keep the base session
+        # intact so access resumes automatically if an administrator lifts it.
+        if attendant.properties.get("account") == "disabled":
+            request.session.pop("elevated_until", None)
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=ACCOUNT_SUSPENDED_DETAIL,
+            )
+
         if refresh_session:
             self._refresh_session(request)
 
@@ -156,6 +186,34 @@ class AttendantService:
 
     def logout_attendant(self, *, request: Request) -> None:
         self._clear_session(request)
+
+    async def elevate_session(self, *, request: Request, password: str) -> None:
+        attendant = await self.get_authenticated_attendant(
+            request=request, refresh_session=False
+        )
+        if not verify_password(password, attendant.hashed_password):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="The password is incorrect.",
+            )
+        request.session["elevated_until"] = (
+            datetime.now(UTC) + timedelta(minutes=ELEVATION_EXPIRY_MINUTES)
+        ).isoformat()
+
+    def require_elevated_session(self, *, request: Request) -> None:
+        elevated_until = request.session.get("elevated_until")
+        try:
+            expiry = datetime.fromisoformat(str(elevated_until))
+        except (TypeError, ValueError):
+            expiry = datetime.min.replace(tzinfo=UTC)
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=UTC)
+        if datetime.now(UTC) >= expiry:
+            request.session.pop("elevated_until", None)
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Password confirmation is required for this action.",
+            )
 
     def is_session_expired(self, *, request: Request) -> bool:
         expires_at = request.session.get("expires_at")

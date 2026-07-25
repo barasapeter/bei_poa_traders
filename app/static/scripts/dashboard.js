@@ -1,389 +1,202 @@
-// /static/scripts/dashboard.js
-(function() {
-    console.log('Bei Poa Traders Dashboard loaded');
-
+(function () {
     const sidebar = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const mobileToggle = document.getElementById('mobileToggle');
-    const logoutBtn = document.getElementById('logoutBtn');
+    const openButton = document.getElementById('mobileToggle');
+    const closeButton = document.getElementById('sidebarToggle');
     const overlay = document.getElementById('sidebarOverlay');
+    const logoutButton = document.getElementById('logoutBtn');
+    const mobileLayout = window.matchMedia('(max-width: 960px)');
 
-    const STORAGE_KEY = 'sidebarCollapsed';
-    const ACTIVE_LINK_KEY = 'activeNavLink';
-
-    function getStoredState() {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        return saved === 'true';
+    function setDrawer(open) {
+        if (!sidebar) return;
+        const shouldOpen = mobileLayout.matches && open;
+        sidebar.classList.toggle('open', shouldOpen);
+        overlay?.classList.toggle('active', shouldOpen);
+        document.body.classList.toggle('sidebar-open', shouldOpen);
+        openButton?.setAttribute('aria-expanded', String(shouldOpen));
+        openButton?.setAttribute(
+            'aria-label',
+            shouldOpen ? 'Close navigation' : 'Open navigation'
+        );
+        sidebar.setAttribute(
+            'aria-hidden',
+            String(mobileLayout.matches && !shouldOpen)
+        );
     }
 
-    function setStoredState(collapsed) {
-        localStorage.setItem(STORAGE_KEY, String(collapsed));
-    }
-
-    function applySidebarState(collapsed) {
-        if (window.innerWidth <= 820) {
-            if (collapsed) {
-                sidebar.classList.remove('open');
-                sidebar.classList.add('collapsed');
-                overlay.classList.remove('active');
-            } else {
-                sidebar.classList.remove('collapsed');
-                sidebar.classList.add('open');
-                overlay.classList.add('active');
-            }
-        } else {
-            if (collapsed) {
-                sidebar.classList.add('collapsed');
-                overlay.classList.remove('active');
-            } else {
-                sidebar.classList.remove('collapsed');
-                overlay.classList.remove('active');
-            }
-        }
-    }
-
-    const initialCollapsed = getStoredState();
-    applySidebarState(initialCollapsed);
-
-    function toggleSidebar() {
-        if (window.innerWidth <= 820) {
-            const isOpen = sidebar.classList.contains('open');
-            if (isOpen) {
-                sidebar.classList.remove('open');
-                sidebar.classList.add('collapsed');
-                overlay.classList.remove('active');
-                setStoredState(true);
-            } else {
-                sidebar.classList.remove('collapsed');
-                sidebar.classList.add('open');
-                overlay.classList.add('active');
-                setStoredState(false);
-            }
-        } else {
-            const isCollapsed = sidebar.classList.toggle('collapsed');
-            setStoredState(isCollapsed);
-            if (!isCollapsed) {
-                overlay.classList.remove('active');
-            }
-        }
-    }
-
-    if (sidebarToggle) {
-        sidebarToggle.addEventListener('click', toggleSidebar);
-    }
-
-    if (mobileToggle) {
-        mobileToggle.addEventListener('click', function(e) {
-            e.stopPropagation();
-            toggleSidebar();
-        });
-    }
-
-    if (overlay) {
-        overlay.addEventListener('click', function() {
-            if (window.innerWidth <= 820) {
-                sidebar.classList.remove('open');
-                sidebar.classList.add('collapsed');
-                overlay.classList.remove('active');
-                setStoredState(true);
-            }
-        });
-    }
-
-    window.addEventListener('resize', function() {
-        const saved = getStoredState();
-        applySidebarState(saved);
-    });
-
-    function getStoredActiveLink() {
-        return localStorage.getItem(ACTIVE_LINK_KEY);
-    }
-
-    function setStoredActiveLink(href) {
-        localStorage.setItem(ACTIVE_LINK_KEY, href);
-    }
-
-    function setActiveLink(linkElement) {
-        const allNavLinks = document.querySelectorAll('.sidebar-nav a');
-        allNavLinks.forEach(l => l.classList.remove('active'));
-        linkElement.classList.add('active');
-        const href = linkElement.getAttribute('href');
-        if (href && href !== '#') {
-            setStoredActiveLink(href);
-        }
-    }
-
-    function getCurrentPathMatch() {
-        const currentPath = window.location.pathname;
-        const navLinks = document.querySelectorAll('.sidebar-nav a');
-        let bestMatch = null;
-        let bestMatchLength = 0;
-        
-        navLinks.forEach(link => {
-            const href = link.getAttribute('href');
-            if (href && href !== '#') {
-                // Exact match
-                if (currentPath === href) {
-                    bestMatch = link;
-                    bestMatchLength = href.length;
-                    return;
-                }
-                // Partial match (for nested routes)
-                if (currentPath.startsWith(href) && href.length > bestMatchLength) {
-                    bestMatch = link;
-                    bestMatchLength = href.length;
-                }
-            }
-        });
-        
-        return bestMatch;
-    }
-
-    function restoreActiveLink() {
-        // First try to match by current URL path
-        const pathMatch = getCurrentPathMatch();
-        
-        if (pathMatch) {
-            setActiveLink(pathMatch);
-            return;
-        }
-
-        // Then try stored link
-        const storedHref = getStoredActiveLink();
-        if (storedHref) {
-            const navLinks = document.querySelectorAll('.sidebar-nav a');
-            let found = false;
-            navLinks.forEach(link => {
-                const href = link.getAttribute('href');
-                if (href === storedHref) {
-                    setActiveLink(link);
-                    found = true;
-                }
-            });
-            if (found) return;
-        }
-
-        // Fallback to first link
-        const firstLink = document.querySelector('.sidebar-nav a');
-        if (firstLink) {
-            setActiveLink(firstLink);
-        }
-    }
-
-    // Clear any default active classes from HTML
-    function clearDefaultActive() {
-        const navLinks = document.querySelectorAll('.sidebar-nav a');
-        navLinks.forEach(link => {
+    function markCurrentPage() {
+        const path = window.location.pathname.replace(/\/+$/, '') || '/';
+        let match;
+        document.querySelectorAll('.sidebar-nav a').forEach(link => {
             link.classList.remove('active');
+            const href = (link.getAttribute('href') || '').replace(/\/+$/, '');
+            if (href && (path === href || path.startsWith(`${href}/`))) {
+                if (!match || href.length > match.href.length) match = {link, href};
+            }
         });
+        match?.link.classList.add('active');
     }
 
-    // Initialize active link
-    function initializeActiveLink() {
-        clearDefaultActive();
-        
-        // Wait for DOM to be fully ready
-        if (document.readyState === 'complete') {
-            restoreActiveLink();
-        } else {
-            window.addEventListener('load', function() {
-                restoreActiveLink();
+    window.showToast = function (message, type = 'info') {
+        let region = document.getElementById('toastRegion');
+        if (!region) {
+            region = document.createElement('div');
+            region.id = 'toastRegion';
+            region.className = 'toast-region';
+            region.setAttribute('aria-live', 'polite');
+            document.body.appendChild(region);
+        }
+        const toast = document.createElement('div');
+        toast.className = `app-toast ${type}`;
+        const icon = type === 'error' ? 'circle-exclamation' :
+            type === 'success' ? 'circle-check' : 'circle-info';
+        toast.innerHTML = `<i class="fas fa-${icon}"></i><span></span>`;
+        toast.querySelector('span').textContent = message;
+        region.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('show'));
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 180);
+        }, 3200);
+    };
+
+    window.appConfirm = function ({
+        title,
+        message,
+        confirmLabel = 'Confirm',
+        tone = 'primary',
+        requirePassword = false
+    }) {
+        return new Promise(resolve => {
+            document.querySelector('.action-dialog')?.remove();
+            const dialog = document.createElement('dialog');
+            dialog.className = `action-dialog ${tone}`;
+            dialog.innerHTML = `
+                <form method="dialog" class="action-dialog-card">
+                    <div class="dialog-icon"><i class="fas"></i></div>
+                    <div class="dialog-copy">
+                        <span class="dialog-eyebrow"></span>
+                        <h2></h2>
+                        <p></p>
+                    </div>
+                    <label class="dialog-password">
+                        <span>Your password</span>
+                        <div><i class="fas fa-lock"></i><input type="password" autocomplete="current-password" placeholder="Enter password to continue"></div>
+                    </label>
+                    <div class="dialog-error" role="alert"></div>
+                    <div class="dialog-actions">
+                        <button type="button" class="dialog-cancel">Cancel</button>
+                        <button type="button" class="dialog-confirm"></button>
+                    </div>
+                </form>`;
+            const icon = dialog.querySelector('.dialog-icon i');
+            icon.classList.add(
+                tone === 'danger' ? 'fa-triangle-exclamation' : 'fa-shield-halved'
+            );
+            dialog.querySelector('.dialog-eyebrow').textContent =
+                requirePassword ? 'Protected action' : 'Please confirm';
+            dialog.querySelector('h2').textContent = title;
+            dialog.querySelector('.dialog-copy p').textContent = message;
+            const passwordField = dialog.querySelector('.dialog-password');
+            passwordField.hidden = !requirePassword;
+            const confirmButton = dialog.querySelector('.dialog-confirm');
+            confirmButton.textContent = confirmLabel;
+            const cancelButton = dialog.querySelector('.dialog-cancel');
+            const form = dialog.querySelector('form');
+            const error = dialog.querySelector('.dialog-error');
+            let settled = false;
+            function finish(result) {
+                if (settled) return;
+                settled = true;
+                dialog.close();
+                dialog.remove();
+                resolve(result);
+            }
+            cancelButton.addEventListener('click', () => finish(false));
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                confirmButton.click();
             });
-            // Also try on DOMContentLoaded as fallback
-            document.addEventListener('DOMContentLoaded', function() {
-                if (!document.querySelector('.sidebar-nav a.active')) {
-                    restoreActiveLink();
-                }
+            dialog.addEventListener('cancel', event => {
+                event.preventDefault();
+                finish(false);
             });
-        }
-    }
-
-    // Run initialization
-    initializeActiveLink();
-
-    const navLinks = document.querySelectorAll('.sidebar-nav a');
-    navLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            const href = this.getAttribute('href');
-            // Remove active from all, set on this
-            navLinks.forEach(l => l.classList.remove('active'));
-            this.classList.add('active');
-            
-            if (href && href !== '#') {
-                setStoredActiveLink(href);
-                // Close sidebar on mobile when navigating
-                if (window.innerWidth <= 820) {
-                    sidebar.classList.remove('open');
-                    sidebar.classList.add('collapsed');
-                    overlay.classList.remove('active');
-                    setStoredState(true);
+            dialog.addEventListener('click', event => {
+                if (event.target === dialog) finish(false);
+            });
+            confirmButton.addEventListener('click', async () => {
+                error.textContent = '';
+                if (requirePassword) {
+                    const password = dialog.querySelector('input').value;
+                    if (!password) {
+                        error.textContent = 'Enter your password to continue.';
+                        dialog.querySelector('input').focus();
+                        return;
+                    }
+                    confirmButton.disabled = true;
+                    confirmButton.innerHTML =
+                        '<i class="fas fa-spinner fa-spin"></i> Verifying';
+                    try {
+                        const response = await fetch('/api/v1/auth/elevate', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({password})
+                        });
+                        if (!response.ok) {
+                            const data = await response.json();
+                            error.textContent =
+                                data.detail || 'Password verification failed.';
+                            confirmButton.disabled = false;
+                            confirmButton.textContent = confirmLabel;
+                            dialog.querySelector('input').select();
+                            return;
+                        }
+                    } catch (_) {
+                        error.textContent = 'Could not verify your password.';
+                        confirmButton.disabled = false;
+                        confirmButton.textContent = confirmLabel;
+                        return;
+                    }
                 }
-                return;
-            }
-            e.preventDefault();
-            // Close sidebar on mobile for non-navigation clicks
-            if (window.innerWidth <= 820) {
-                sidebar.classList.remove('open');
-                sidebar.classList.add('collapsed');
-                overlay.classList.remove('active');
-                setStoredState(true);
-            }
+                finish(true);
+            });
+            document.body.appendChild(dialog);
+            dialog.showModal();
+            setTimeout(() => {
+                (requirePassword
+                    ? dialog.querySelector('input')
+                    : cancelButton).focus();
+            }, 30);
+        });
+    };
+
+    openButton?.addEventListener('click', () => setDrawer(true));
+    closeButton?.addEventListener('click', () => setDrawer(false));
+    overlay?.addEventListener('click', () => setDrawer(false));
+    mobileLayout.addEventListener('change', () => setDrawer(false));
+    document.querySelectorAll('.sidebar a').forEach(link => {
+        link.addEventListener('click', () => setDrawer(false));
+    });
+    document.querySelectorAll('[data-href]').forEach(element => {
+        element.addEventListener('click', function () {
+            if (this.dataset.href) window.location.href = this.dataset.href;
         });
     });
-
-    // Close sidebar when clicking on the main content area (desktop)
-    document.addEventListener('click', function(e) {
-        if (window.innerWidth > 820) {
-            const isClickInsideSidebar = sidebar.contains(e.target);
-            const isClickOnToggle = sidebarToggle && sidebarToggle.contains(e.target);
-            const isClickOnMobileToggle = mobileToggle && mobileToggle.contains(e.target);
-            
-            if (!isClickInsideSidebar && !isClickOnToggle && !isClickOnMobileToggle) {
-                if (!sidebar.classList.contains('collapsed')) {
-                    sidebar.classList.add('collapsed');
-                    setStoredState(true);
-                    overlay.classList.remove('active');
-                }
-            }
+    logoutButton?.addEventListener('click', () => {
+        window.location.href = '/logout';
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') setDrawer(false);
+        const target = event.target;
+        const typing = target instanceof HTMLInputElement ||
+            target instanceof HTMLTextAreaElement ||
+            target instanceof HTMLSelectElement ||
+            target?.isContentEditable;
+        if (!typing && event.key.toLowerCase() === 'n') {
+            event.preventDefault();
+            window.location.href = '/orders/create';
         }
     });
 
-    // Click on main content to close sidebar on mobile
-    document.addEventListener('click', function(e) {
-        if (window.innerWidth <= 820) {
-            const isClickInsideSidebar = sidebar.contains(e.target);
-            const isClickOnMobileToggle = mobileToggle && mobileToggle.contains(e.target);
-            const isClickOnOverlay = overlay && overlay.contains(e.target);
-            
-            if (!isClickInsideSidebar && !isClickOnMobileToggle && !isClickOnOverlay) {
-                if (sidebar.classList.contains('open')) {
-                    sidebar.classList.remove('open');
-                    sidebar.classList.add('collapsed');
-                    overlay.classList.remove('active');
-                    setStoredState(true);
-                }
-            }
-        }
-    });
-
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', function() {
-            setStoredState(true);
-            localStorage.removeItem(ACTIVE_LINK_KEY);
-            window.location.href = '/logout';
-        });
-    }
-
-    const quickActions = document.querySelectorAll('.quick-action-btn');
-    quickActions.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const text = this.querySelector('span')?.textContent || 'Action';
-            const href = this.getAttribute('data-href');
-            if (href) {
-                window.location.href = href;
-                return;
-            }
-            alert(`Action: ${text}`);
-        });
-    });
-
-    const viewAllLinks = document.querySelectorAll('.view-all');
-    viewAllLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            const href = this.getAttribute('href');
-            if (href && href !== '#') {
-                return;
-            }
-            e.preventDefault();
-            alert('View all items');
-        });
-    });
-
-    const adminLinks = document.querySelectorAll('.admin-link');
-    adminLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            const href = this.getAttribute('href');
-            if (href && href !== '#') {
-                return;
-            }
-            e.preventDefault();
-            alert(`Admin action: ${this.textContent.trim()}`);
-        });
-    });
-
-    const iconBtns = document.querySelectorAll('.icon-btn');
-    iconBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const label = this.getAttribute('aria-label') || 'Button';
-            const href = this.getAttribute('data-href');
-            if (href) {
-                window.location.href = href;
-                return;
-            }
-            alert(`${label} clicked`);
-        });
-    });
-
-    const searchInput = document.querySelector('.search-wrapper input');
-    if (searchInput) {
-        searchInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                const searchValue = this.value.trim();
-                if (searchValue) {
-                    window.location.href = `/search?q=${encodeURIComponent(searchValue)}`;
-                }
-            }
-        });
-    }
-
-    const primaryBtns = document.querySelectorAll('.btn-primary');
-    primaryBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const text = this.textContent.trim();
-            const href = this.getAttribute('data-href');
-            if (href) {
-                window.location.href = href;
-                return;
-            }
-            const parentLink = this.closest('a');
-            if (parentLink && parentLink.getAttribute('href') && parentLink.getAttribute('href') !== '#') {
-                return;
-            }
-            alert(`Action: ${text}`);
-        });
-    });
-
-    const cards = document.querySelectorAll('.card');
-    cards.forEach(card => {
-        card.addEventListener('click', function(e) {
-            if (e.target.closest('a') || e.target.closest('button')) {
-                return;
-            }
-            const href = this.getAttribute('data-href');
-            if (href) {
-                window.location.href = href;
-            }
-        });
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.ctrlKey && e.shiftKey && e.key === 'D') {
-            e.preventDefault();
-            window.location.href = '/dashboard';
-        }
-        if (e.ctrlKey && e.shiftKey && e.key === 'C') {
-            e.preventDefault();
-            const cashiersLink = document.querySelector('.sidebar-nav a[href="/cashiers"]');
-            if (cashiersLink) {
-                window.location.href = '/cashiers';
-            }
-        }
-        if (e.ctrlKey && e.shiftKey && e.key === 'S') {
-            e.preventDefault();
-            toggleSidebar();
-        }
-    });
-
-    console.log('Dashboard initialized');
+    markCurrentPage();
+    setDrawer(false);
 })();
