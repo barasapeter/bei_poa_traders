@@ -93,7 +93,7 @@
                 tone === 'danger' ? 'fa-triangle-exclamation' : 'fa-shield-halved'
             );
             dialog.querySelector('.dialog-eyebrow').textContent =
-                requirePassword ? 'Protected action' : 'Please confirm';
+                requirePassword ? 'Authorize' : 'Please confirm';
             dialog.querySelector('h2').textContent = title;
             dialog.querySelector('.dialog-copy p').textContent = message;
             const passwordField = dialog.querySelector('.dialog-password');
