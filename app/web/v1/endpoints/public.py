@@ -5,6 +5,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import templates
 from app.api.v1.dependencies.services import get_attendant_service
 from app.services.attendant_service import (
+    ACCOUNT_ACTIVATION_REQUIRED_DETAIL,
     ACCOUNT_SUSPENDED_DETAIL,
     AttendantService,
 )
@@ -24,6 +25,14 @@ async def index(
             status_code=status.HTTP_303_SEE_OTHER,
         )
     except StarletteHTTPException as exc:
+        if (
+            exc.status_code == status.HTTP_403_FORBIDDEN
+            and exc.detail == ACCOUNT_ACTIVATION_REQUIRED_DETAIL
+        ):
+            return RedirectResponse(
+                url="/update/profile",
+                status_code=status.HTTP_303_SEE_OTHER,
+            )
         if (
             exc.status_code == status.HTTP_403_FORBIDDEN
             and exc.detail == ACCOUNT_SUSPENDED_DETAIL

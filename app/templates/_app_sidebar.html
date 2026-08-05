@@ -1,3 +1,4 @@
+{% if not (role == 'cashier' and attendant.properties.get('account') == 'inactive') %}
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <aside class="sidebar" id="sidebar" aria-label="Main navigation">
     <div class="sidebar-header">
@@ -31,3 +32,4 @@
         <button class="logout-btn sidebar-logout" id="logoutBtn"><span>Sign out</span></button>
     </div>
 </aside>
+{% endif %}

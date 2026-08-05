@@ -39,3 +39,15 @@ async def update_cashier_status(
     return await service.update_status(
         cashier_id, payload.status, administrator=administrator
     )
+
+
+@router.post("/{cashier_id}/reset-password", response_model=CashierRead)
+async def reset_cashier_password(
+    cashier_id: UUID,
+    request: Request,
+    administrator=Depends(authenticated_administrator),
+    attendant_service: AttendantService = Depends(get_attendant_service),
+    service: CashierService = Depends(get_cashier_service),
+) -> CashierRead:
+    attendant_service.require_elevated_session(request=request)
+    return await service.reset_password(cashier_id, administrator=administrator)

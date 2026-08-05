@@ -12,13 +12,18 @@
     <script src="/static/scripts/lucide_icons.js" defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
 </head>
-<body class="profile-page">
+<body class="profile-page{% if attendant.properties.get('account') == 'inactive' %} activation-page{% endif %}">
     <div class="page-wrapper">
         {% include "_app_sidebar.html" %}
         <main class="main profile-main">
-          <button class="mobile-toggle profile-mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-expanded="false"></button>
+          {% if attendant.properties.get('account') != 'inactive' %}<button class="mobile-toggle profile-mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-expanded="false"></button>{% endif %}
           <div class="login-wrapper">
         <div class="login-right">
+            <div class="profile-card-title">
+                <span>{{ 'Account activation' if attendant.properties.get('account') == 'inactive' else 'Account settings' }}</span>
+                <h1>{{ 'Choose your permanent password' if attendant.properties.get('account') == 'inactive' else 'Your profile' }}</h1>
+                <p>{{ subtitle }}</p>
+            </div>
             <div class="profile-intro">
                     <div class="avatar-wrapper">
                         <img src="{% if attendant.avatar_image_url %}{{ attendant.avatar_image_url }}{% else %}https://i.pravatar.cc/150?img={{ range(1, 100) | random }}{% endif %}" alt="Profile" class="profile-avatar" id="profileAvatar" />
@@ -57,14 +62,14 @@
                         {% if attendant.properties.get('account') == 'inactive' %}
                         <span class="attention-badge">Required</span>
                         {% endif %}
-                        <span class="optional-badge">Optional</span>
+                        {% if attendant.properties.get('account') != 'inactive' %}<span class="optional-badge">Optional</span>{% endif %}
                     </button>
                     <div class="password-content" id="passwordContent">
                         <div class="form-group">
                             <label for="password">New Password</label>
                             <div class="input-wrap">
                                 <i class="fas fa-lock"></i>
-                                <input type="password" id="password" placeholder="Enter new password (min 8 chars)" />
+                                <input type="password" id="password" placeholder="Enter new password (min 8 chars)" {% if attendant.properties.get('account') == 'inactive' %}required{% endif %} />
                                 <button type="button" class="password-toggle" id="togglePassword" aria-label="Toggle password visibility">
                                     <i class="fas fa-eye"></i>
                                 </button>
@@ -74,7 +79,7 @@
                             <label for="confirmPassword">Confirm Password</label>
                             <div class="input-wrap">
                                 <i class="fas fa-check-circle"></i>
-                                <input type="password" id="confirmPassword" placeholder="Confirm new password" />
+                                <input type="password" id="confirmPassword" placeholder="Confirm new password" {% if attendant.properties.get('account') == 'inactive' %}required{% endif %} />
                             </div>
                         </div>
                     </div>
@@ -167,9 +172,9 @@
                     </div>
                 </div>
             </form>
-            <div class="footer-note">
+            {% if attendant.properties.get('account') != 'inactive' %}<div class="footer-note">
                 <i class="fas fa-arrow-left"></i> <a href="/dashboard" style="color: #3A5A80; text-decoration: none;">Back to Dashboard</a>
-            </div>
+            </div>{% endif %}
         </div>
           </div>
         </main>
@@ -223,6 +228,7 @@
         window.ATTENDANT_UUID = "{{ attendant.uuid }}";
         window.HAS_ID_IMAGE = JSON.parse(`{% if attendant.id_image_url %}true{% else %}false{% endif %}`);
         window.ID_IMAGE_URL = "{{ attendant.id_image_url or '' }}";
+        window.IS_INACTIVE = JSON.parse(`{% if attendant.properties.get('account') == 'inactive' %}true{% else %}false{% endif %}`);
     </script>
     <script src="/static/scripts/dashboard.js"></script>
     <script src="/static/scripts/update_profile.js"></script>

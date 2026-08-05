@@ -54,8 +54,14 @@
     let cropper = null;
     let croppedImageData = null;
     let idImageData = null;
-    let passwordOpen = false;
+    let passwordOpen = window.IS_INACTIVE === true;
     let propertiesOpen = false;
+
+    if (passwordOpen) {
+        passwordContent.classList.add('open');
+        passwordToggleIcon.classList.remove('fa-chevron-right');
+        passwordToggleIcon.classList.add('fa-chevron-down');
+    }
 
     // Get existing properties from hidden script tag
     let existingProps = {};
@@ -124,6 +130,7 @@
 
     // Password collapse
     passwordToggle.addEventListener('click', function() {
+        if (window.IS_INACTIVE === true) return;
         passwordOpen = !passwordOpen;
         if (passwordOpen) {
             passwordContent.classList.add('open');

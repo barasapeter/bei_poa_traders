@@ -27,6 +27,14 @@ class AttendantRepository:
         )
         return result.scalar_one_or_none()
 
+    async def has_administrator(self) -> bool:
+        result = await self.session.execute(
+            select(Attendant.uuid)
+            .where(Attendant.role == AttendantRole.ADMIN)
+            .limit(1)
+        )
+        return result.scalar_one_or_none() is not None
+
     async def list(self, *, limit: int, offset: int) -> list[Attendant]:
         result = await self.session.execute(
             select(Attendant)

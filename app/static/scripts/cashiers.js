@@ -12,6 +12,20 @@
         if (status === 'inactive') return 'Awaiting Activation';
         return status.charAt(0).toUpperCase() + status.slice(1);
     }
+    async function copyText(value) {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(value);
+            return;
+        }
+        const field = document.createElement('textarea');
+        field.value = value;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        document.execCommand('copy');
+        field.remove();
+    }
     function updateSummary() {
         document.getElementById('cashierTotal').textContent = cashiers.length;
         ['active', 'inactive', 'disabled'].forEach(status => {
@@ -35,6 +49,16 @@
             const added = cashier.created_at
                 ? `<span class="cashier-added">Added ${new Date(cashier.created_at).toLocaleDateString()}</span>`
                 : '';
+            const credentials = cashier.status === 'inactive' && cashier.temporary_password
+                ? `<div class="cashier-credentials">
+                    <div class="cashier-credentials-head"><span><i class="fas fa-lock"></i> Temporary login</span><small>Share securely with this cashier</small></div>
+                    <div class="cashier-login-values">
+                        <span><small>ID number</small><code class="cashier-login-id">${escapeHtml(cashier.id_number)}</code></span>
+                        <span><small>Temporary password</small><code class="cashier-login-password">${escapeHtml(cashier.temporary_password)}</code></span>
+                    </div>
+                    <button type="button" class="cashier-copy"><i class="fas fa-copy"></i> Copy login details</button>
+                </div>`
+                : '';
 
             return `<article class="cashier-card" data-id="${cashier.uuid}">
                 <div class="cashier-card-head">
@@ -43,9 +67,13 @@
                     <span class="cashier-status ${cashier.status}">${statusLabel(cashier.status)}</span>
                 </div>
                 ${details ? `<div class="cashier-details">${details}</div>` : ''}
+                ${credentials}
                 <div class="cashier-card-foot">
                     ${added}
-                    <button class="cashier-toggle ${cashier.status === 'disabled' ? 'enable' : 'disable'}" data-status="${cashier.status === 'disabled' ? 'active' : 'disabled'}"><i class="fas fa-${cashier.status === 'disabled' ? 'user-check' : 'user-slash'}"></i> ${cashier.status === 'disabled' ? 'Enable access' : 'Disable access'}</button>
+                    <div class="cashier-actions">
+                        <button type="button" class="cashier-reset"><i class="fas fa-rotate-right"></i> ${cashier.status === 'inactive' ? 'New password' : 'Reset password'}</button>
+                        <button type="button" class="cashier-toggle ${cashier.status === 'disabled' ? 'enable' : 'disable'}" data-status="${cashier.status === 'disabled' ? 'active' : 'disabled'}"><i class="fas fa-${cashier.status === 'disabled' ? 'user-check' : 'user-slash'}"></i> ${cashier.status === 'disabled' ? 'Enable access' : 'Disable access'}</button>
+                    </div>
                 </div>
             </article>`;
         }).join('');
@@ -72,6 +100,57 @@
         render();
     }));
     grid.addEventListener('click', async function (event) {
+        const copyButton = event.target.closest('.cashier-copy');
+        if (copyButton) {
+            const card = copyButton.closest('.cashier-card');
+            const idNumber = card.querySelector('.cashier-login-id')?.textContent || '';
+            const password = card.querySelector('.cashier-login-password')?.textContent || '';
+            try {
+                await copyText(`ID number: ${idNumber}\nTemporary password: ${password}`);
+                window.showToast?.('Login details copied.', 'success');
+            } catch (_) {
+                window.showToast?.('Could not copy the login details.', 'error');
+            }
+            return;
+        }
+
+        const resetButton = event.target.closest('.cashier-reset');
+        if (resetButton) {
+            const card = resetButton.closest('.cashier-card');
+            const cashier = cashiers.find(item => item.uuid === card.dataset.id);
+            const confirmed = await window.appConfirm({
+                title: 'Reset cashier password?',
+                message: `This will invalidate ${cashier?.name || 'this cashier'}\'s current password and require them to set a new one after signing in with temporary credentials.`,
+                confirmLabel: 'Reset password',
+                tone: 'danger',
+                requirePassword: true
+            });
+            if (!confirmed) return;
+            resetButton.disabled = true;
+            try {
+                const response = await fetch(`/api/v1/cashiers/${card.dataset.id}/reset-password`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    window.showToast?.(data.detail || 'Password could not be reset.', 'error');
+                    resetButton.disabled = false;
+                    return;
+                }
+                cashiers = cashiers.map(item => item.uuid === data.uuid ? data : item);
+                selectedStatus = 'inactive';
+                filters.forEach(filter => {
+                    filter.classList.toggle('active', filter.dataset.status === selectedStatus);
+                });
+                render();
+                window.showToast?.('Temporary login created. Copy it from the cashier card.', 'success');
+            } catch (_) {
+                window.showToast?.('Network error. Please try again.', 'error');
+                resetButton.disabled = false;
+            }
+            return;
+        }
+
         const button = event.target.closest('.cashier-toggle');
         if (!button) return;
         const card = button.closest('.cashier-card');

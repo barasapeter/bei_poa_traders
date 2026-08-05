@@ -1,8 +1,11 @@
+import secrets
+import string
 from uuid import UUID
 
 from fastapi import HTTPException, status
 
 from app.core.exceptions import NotFoundError
+from app.core.security import hash_password
 from app.models.attendant import Attendant, AttendantRole
 from app.repositories.attendant_repository import AttendantRepository
 from app.schemas.attendant import CashierRead
@@ -52,6 +55,51 @@ class CashierService:
         updated = await self.attendant_repository.update(cashier)
         return self._serialize(updated)
 
+    async def reset_password(
+        self,
+        cashier_id: UUID,
+        *,
+        administrator: Attendant,
+    ) -> CashierRead:
+        self._ensure_admin(administrator)
+        cashier = await self._owned_cashier(cashier_id, administrator=administrator)
+        temporary_password = self._generate_temporary_password()
+        cashier.hashed_password = hash_password(temporary_password)
+        cashier.properties["account"] = "inactive"
+        cashier.properties["temporary_password"] = temporary_password
+        cashier.properties["password_reset_by"] = str(administrator.uuid)
+        cashier.properties.pop("status_before_disabled", None)
+        updated = await self.attendant_repository.update(cashier)
+        return self._serialize(updated)
+
+    async def _owned_cashier(
+        self,
+        cashier_id: UUID,
+        *,
+        administrator: Attendant,
+    ) -> Attendant:
+        cashier = await self.attendant_repository.get(cashier_id)
+        if (
+            cashier is None
+            or cashier.role != AttendantRole.CASHIER
+            or cashier.properties.get("created_by") != str(administrator.uuid)
+        ):
+            raise NotFoundError("Cashier not found.")
+        return cashier
+
+    @staticmethod
+    def _generate_temporary_password(length: int = 12) -> str:
+        alphabet = string.ascii_letters + string.digits + "!@#$%^&*"
+        while True:
+            password = "".join(secrets.choice(alphabet) for _ in range(length))
+            if (
+                any(char.islower() for char in password)
+                and any(char.isupper() for char in password)
+                and any(char.isdigit() for char in password)
+                and any(char in "!@#$%^&*" for char in password)
+            ):
+                return password
+
     @staticmethod
     def _ensure_admin(attendant: Attendant) -> None:
         if attendant.role != AttendantRole.ADMIN:
@@ -71,6 +119,11 @@ class CashierService:
             status=cashier.properties.get("account", "active"),
             main_phone=contacts.get("main_phone"),
             other_phone=contacts.get("other_phone"),
+            temporary_password=(
+                cashier.properties.get("temporary_password")
+                if cashier.properties.get("account") == "inactive"
+                else None
+            ),
             created_at=cashier.created_at,
             updated_at=cashier.updated_at,
         )

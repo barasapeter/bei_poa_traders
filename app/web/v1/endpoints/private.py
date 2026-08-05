@@ -22,9 +22,17 @@ from app.services.shop_service import ShopService
 router = APIRouter()
 
 
-async def ensure_login(request: Request, service: AttendantService):
+async def ensure_login(
+    request: Request,
+    service: AttendantService,
+    *,
+    allow_inactive: bool = False,
+):
     try:
-        attendant = await service.get_authenticated_attendant(request=request)
+        attendant = await service.get_authenticated_attendant(
+            request=request,
+            allow_inactive=allow_inactive,
+        )
     except StarletteHTTPException:
         return None
 
@@ -37,7 +45,9 @@ async def dashboard(
     service: AttendantService = Depends(get_attendant_service),
     dashboard_service: DashboardService = Depends(get_dashboard_service),
 ):
-    attendant = await ensure_login(request=request, service=service)
+    attendant = await ensure_login(
+        request=request, service=service, allow_inactive=True
+    )
     if attendant is None:
         return RedirectResponse(url="/")
 
@@ -223,7 +233,9 @@ async def update_profile(
     request: Request,
     service: AttendantService = Depends(get_attendant_service),
 ):
-    attendant = await ensure_login(request=request, service=service)
+    attendant = await ensure_login(
+        request=request, service=service, allow_inactive=True
+    )
     if attendant is None:
         return RedirectResponse(url="/")
 

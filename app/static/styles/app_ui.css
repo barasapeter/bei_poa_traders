@@ -34,7 +34,6 @@ body {
     background: var(--ui-bg);
     font: 400 14px/1.5 var(--ui-font);
     letter-spacing: -.008em;
-    padding: 10px;
 }
 button, input, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }

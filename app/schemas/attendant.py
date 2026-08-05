@@ -66,6 +66,7 @@ class CashierRead(BaseModel):
     status: str
     main_phone: str | None = None
     other_phone: str | None = None
+    temporary_password: str | None = None
     created_at: datetime
     updated_at: datetime
 

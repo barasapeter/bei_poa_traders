@@ -19,6 +19,9 @@ ELEVATION_EXPIRY_MINUTES = 5
 ACCOUNT_SUSPENDED_DETAIL = (
     "This account is suspended. Contact an administrator to restore access."
 )
+ACCOUNT_ACTIVATION_REQUIRED_DETAIL = (
+    "Activate your account by changing the temporary password before continuing."
+)
 AVATAR_DIR = Path("app/static/images/avatars")
 ID_DIR = Path("app/static/images/id_images")
 
@@ -74,6 +77,9 @@ class AttendantService:
         )
 
         return await self.attendant_repository.create(attendant)
+
+    async def has_administrator(self) -> bool:
+        return await self.attendant_repository.has_administrator()
 
     async def get_attendant(self, attendant_id: UUID) -> Attendant:
         attendant = await self.attendant_repository.get(attendant_id)
@@ -146,6 +152,7 @@ class AttendantService:
         *,
         request: Request,
         refresh_session: bool = True,
+        allow_inactive: bool = False,
     ) -> Attendant:
         attendant_id = self._validate_session(request)
 
@@ -177,6 +184,16 @@ class AttendantService:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=ACCOUNT_SUSPENDED_DETAIL,
+            )
+
+        if (
+            attendant.properties.get("account") == "inactive"
+            and not allow_inactive
+        ):
+            request.session.pop("elevated_until", None)
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=ACCOUNT_ACTIVATION_REQUIRED_DETAIL,
             )
 
         if refresh_session:

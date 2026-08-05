@@ -834,3 +834,86 @@ body {
     .profile-main .login-wrapper { min-height: 0; margin-top: 0; }
     .profile-main .login-right { padding: 24px 18px; }
 }
+
+/* Refined profile form */
+.profile-card-title { margin-bottom: 24px; }
+.profile-card-title > span {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--ui-primary);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.profile-card-title h1 {
+    margin: 0;
+    color: var(--ui-ink);
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 720;
+    letter-spacing: -.035em;
+}
+.profile-card-title p { margin: 5px 0 0; color: var(--ui-muted); font-size: 12px; }
+.profile-page .profile-intro { margin-bottom: 22px; padding: 14px; background: var(--ui-surface-subtle); border: 1px solid var(--ui-line); border-radius: 12px; }
+.profile-page .profile-intro .avatar-wrapper,
+.profile-page .profile-intro .profile-avatar { width: 58px; height: 58px; }
+.profile-page #updateProfileForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+.profile-page #updateProfileForm > .form-group { min-width: 0; margin: 0; }
+.profile-page .password-section,
+.profile-page .properties-section,
+.profile-page #updateProfileForm > .login-btn,
+.profile-page .error-container,
+.profile-page .success-container { grid-column: 1 / -1; }
+.profile-page .form-group label { margin-bottom: 6px; color: var(--ui-text); font-size: 12px; font-weight: 650; }
+.profile-page .form-group .input-wrap {
+    min-height: 43px;
+    padding: 0 10px;
+    border: 1px solid var(--ui-line-strong);
+    border-radius: 10px;
+}
+.profile-page .form-group .input-wrap:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px rgba(49,91,234,.1); }
+.profile-page .form-group .input-wrap input { min-width: 0; padding: 10px 8px; color: var(--ui-ink); font-size: 13px; }
+.profile-page .password-section,
+.profile-page .properties-section { margin-top: 0; border: 1px solid var(--ui-line); border-radius: 12px; }
+.profile-page .collapse-toggle { min-height: 46px; padding: 10px 14px; color: var(--ui-text); background: var(--ui-surface-subtle); font-size: 12px; font-weight: 650; }
+.profile-page .password-content,
+.profile-page .properties-content { padding: 18px; }
+.profile-page #updateProfileForm > .login-btn { width: auto; min-width: 170px; min-height: 42px; justify-self: end; margin: 0; padding: 9px 16px; background: var(--ui-primary); border-radius: 10px; box-shadow: none; font-size: 12px; }
+.profile-page #updateProfileForm > .login-btn:hover { background: var(--ui-primary-hover); }
+.profile-page .error-container,
+.profile-page .success-container { min-height: 0; margin: -6px 0 0; }
+.profile-page .error-box,
+.profile-page .success-box { padding: 10px 12px; border: 0; border-radius: 9px; font-size: 12px; }
+.profile-page .footer-note { margin-top: 22px; padding-top: 16px; }
+
+.activation-page { padding: 10px; }
+.activation-page .page-wrapper { min-height: calc(100dvh - 20px); }
+.activation-page .profile-main {
+    width: 100%;
+    max-width: none;
+    min-height: calc(100dvh - 20px);
+    align-items: center;
+    padding: 32px 20px;
+}
+.activation-page .profile-main .login-wrapper { width: min(620px, 100%); margin: 0; }
+.activation-page .profile-main .login-right { padding: clamp(24px, 5vw, 38px); }
+.activation-page .password-toggle-btn { cursor: default; }
+.activation-page .password-toggle-btn > svg:first-child { display: none; }
+.activation-page .password-toggle-btn .attention-badge { margin-left: auto; animation: none; }
+.activation-page #updateProfileForm > .login-btn { width: 100%; justify-self: stretch; }
+
+@media (max-width: 600px) {
+    .profile-page #updateProfileForm { grid-template-columns: 1fr; gap: 15px; }
+    .profile-page .password-section,
+    .profile-page .properties-section,
+    .profile-page #updateProfileForm > .login-btn,
+    .profile-page .error-container,
+    .profile-page .success-container { grid-column: 1; }
+    .profile-page #updateProfileForm > .login-btn { width: 100%; justify-self: stretch; }
+    .profile-page .profile-intro { align-items: center; flex-direction: row; text-align: left; }
+    .activation-page .profile-main { padding: 16px 0; }
+}
