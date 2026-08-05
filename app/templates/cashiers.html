@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bei Poa Traders · Cashiers</title>
     <link rel="stylesheet" href="/static/styles/dashboard.css" />
-    <link rel="stylesheet" href="/static/styles/cashiers.css" />
     <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <link rel="stylesheet" href="/static/styles/cashiers.css" />
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="/static/scripts/lucide_icons.js" defer></script>
 </head>
-<body>
+<body class="cashiers-page">
 <div class="page-wrapper">
     {% include "_app_sidebar.html" %}
     <main class="main">
@@ -25,8 +25,8 @@
             <div><span>Disabled</span><strong id="cashierDisabled">0</strong></div>
         </section>
         <div class="cashier-filters">
-            <button class="cashier-filter active" data-status="">All</button>
-            <button class="cashier-filter" data-status="active">Active</button>
+            <button class="cashier-filter" data-status="">All</button>
+            <button class="cashier-filter active" data-status="active">Active</button>
             <button class="cashier-filter" data-status="inactive">Awaiting Activation</button>
             <button class="cashier-filter" data-status="disabled">Disabled</button>
         </div>

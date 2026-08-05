@@ -2,10 +2,10 @@
     const grid = document.getElementById('cashierGrid');
     const filters = document.querySelectorAll('.cashier-filter');
     let cashiers = [];
-    let selectedStatus = '';
+    let selectedStatus = 'active';
     function escapeHtml(value) {
         const node = document.createElement('span');
-        node.textContent = value ?? '—';
+        node.textContent = value ?? '';
         return node.innerHTML;
     }
     function statusLabel(status) {
@@ -26,11 +26,29 @@
             grid.innerHTML = '<div class="cashier-empty"><i class="fas fa-user-shield"></i><p>No cashiers in this view.</p><a href="/cashiers/create">Create a cashier</a></div>';
             return;
         }
-        grid.innerHTML = visible.map(cashier => `<article class="cashier-card" data-id="${cashier.uuid}">
-            <div class="cashier-avatar">${cashier.avatar_image_url ? `<img src="${escapeHtml(cashier.avatar_image_url)}" alt="">` : '<i class="fas fa-user"></i>'}</div>
-            <div class="cashier-info"><div class="cashier-name"><h3>${escapeHtml(cashier.name)}</h3><span class="cashier-status ${cashier.status}">${statusLabel(cashier.status)}</span></div><p><i class="fas fa-id-card"></i> ${escapeHtml(cashier.id_number)}</p><p><i class="fas fa-phone"></i> ${escapeHtml(cashier.main_phone)}</p><small>Added ${new Date(cashier.created_at).toLocaleDateString()}</small></div>
-            <button class="cashier-toggle ${cashier.status === 'disabled' ? 'enable' : 'disable'}" data-status="${cashier.status === 'disabled' ? 'active' : 'disabled'}"><i class="fas fa-${cashier.status === 'disabled' ? 'user-check' : 'user-slash'}"></i> ${cashier.status === 'disabled' ? 'Enable' : 'Disable'}</button>
-        </article>`).join('');
+        grid.innerHTML = visible.map(cashier => {
+            const details = [
+                cashier.id_number ? `<div class="cashier-detail"><i class="fas fa-id-card"></i><span><small>ID number</small><strong>${escapeHtml(cashier.id_number)}</strong></span></div>` : '',
+                cashier.main_phone ? `<div class="cashier-detail"><i class="fas fa-phone"></i><span><small>Main phone</small><strong>${escapeHtml(cashier.main_phone)}</strong></span></div>` : '',
+                cashier.other_phone ? `<div class="cashier-detail"><i class="fas fa-phone"></i><span><small>Other phone</small><strong>${escapeHtml(cashier.other_phone)}</strong></span></div>` : ''
+            ].filter(Boolean).join('');
+            const added = cashier.created_at
+                ? `<span class="cashier-added">Added ${new Date(cashier.created_at).toLocaleDateString()}</span>`
+                : '';
+
+            return `<article class="cashier-card" data-id="${cashier.uuid}">
+                <div class="cashier-card-head">
+                    <div class="cashier-avatar">${cashier.avatar_image_url ? `<img src="${escapeHtml(cashier.avatar_image_url)}" alt="">` : '<i class="fas fa-user"></i>'}</div>
+                    <div class="cashier-identity"><h3>${escapeHtml(cashier.name)}</h3><span>Cashier</span></div>
+                    <span class="cashier-status ${cashier.status}">${statusLabel(cashier.status)}</span>
+                </div>
+                ${details ? `<div class="cashier-details">${details}</div>` : ''}
+                <div class="cashier-card-foot">
+                    ${added}
+                    <button class="cashier-toggle ${cashier.status === 'disabled' ? 'enable' : 'disable'}" data-status="${cashier.status === 'disabled' ? 'active' : 'disabled'}"><i class="fas fa-${cashier.status === 'disabled' ? 'user-check' : 'user-slash'}"></i> ${cashier.status === 'disabled' ? 'Enable access' : 'Disable access'}</button>
+                </div>
+            </article>`;
+        }).join('');
     }
     async function load() {
         try {
@@ -38,6 +56,10 @@
             if (response.status === 401) return window.location.href = '/';
             if (!response.ok) throw new Error();
             cashiers = await response.json();
+            selectedStatus = cashiers.some(cashier => cashier.status === 'active') ? 'active' : '';
+            filters.forEach(filter => {
+                filter.classList.toggle('active', filter.dataset.status === selectedStatus);
+            });
             render();
         } catch (_) {
             grid.innerHTML = '<div class="cashier-empty error"><i class="fas fa-circle-exclamation"></i><p>Cashiers could not be loaded.</p></div>';

@@ -12,44 +12,26 @@
     <script src="/static/scripts/lucide_icons.js" defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
 </head>
-<body>
-    <div class="login-wrapper">
-        <div class="login-left">
-            <div class="brand">
-                <i class="fas fa-cubes"></i>
-                <span>Bei Poa Traders</span>
-            </div>
-            <div class="tagline">
-                <i class="fas fa-user-edit"></i> {{ title }}
-            </div>
-            <div class="illustration">
-                <i class="fas fa-user-cog"></i> <i class="fas fa-user-edit"></i> <i class="fas fa-shield-alt"></i>
-            </div>
-        </div>
+<body class="profile-page">
+    <div class="page-wrapper">
+        {% include "_app_sidebar.html" %}
+        <main class="main profile-main">
+          <button class="mobile-toggle profile-mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-expanded="false"></button>
+          <div class="login-wrapper">
         <div class="login-right">
-            <div class="header">
-                <div class="avatar-section">
+            <div class="profile-intro">
                     <div class="avatar-wrapper">
                         <img src="{% if attendant.avatar_image_url %}{{ attendant.avatar_image_url }}{% else %}https://i.pravatar.cc/150?img={{ range(1, 100) | random }}{% endif %}" alt="Profile" class="profile-avatar" id="profileAvatar" />
                         <button type="button" class="edit-avatar-btn" id="editAvatarBtn">
                             <i class="fas fa-camera"></i>
                         </button>
                     </div>
-                    <div class="header-text">
-                        <div class="title-wrapper">
-                            <h3>{{ title }}</h3>
-                        </div>
-                        <div class="subtitle-wrapper">
-                            <p>{{ subtitle }}</p>
-                            {% if attendant.properties.get('account') == 'inactive' %}
-                            <span class="subtitle-badge">
-                                <i class="fas fa-exclamation-circle"></i> Password update required
-                            </span>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
+                    <div><strong>{{ attendant.name }}</strong><span>Update your account details and profile photo</span></div>
             </div>
+
+            {% if attendant.properties.get('account') == 'inactive' %}
+            <div class="profile-notice"><i class="fas fa-exclamation-circle"></i> Password update required to activate your account</div>
+            {% endif %}
 
             <form id="updateProfileForm" autocomplete="off">
                 <div class="form-group">
@@ -189,6 +171,8 @@
                 <i class="fas fa-arrow-left"></i> <a href="/dashboard" style="color: #3A5A80; text-decoration: none;">Back to Dashboard</a>
             </div>
         </div>
+          </div>
+        </main>
     </div>
 
     <!-- Avatar Upload Modal -->
@@ -240,6 +224,7 @@
         window.HAS_ID_IMAGE = JSON.parse(`{% if attendant.id_image_url %}true{% else %}false{% endif %}`);
         window.ID_IMAGE_URL = "{{ attendant.id_image_url or '' }}";
     </script>
+    <script src="/static/scripts/dashboard.js"></script>
     <script src="/static/scripts/update_profile.js"></script>
 </body>
 </html>

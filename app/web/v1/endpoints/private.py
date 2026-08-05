@@ -239,8 +239,9 @@ async def update_profile(
         request=request,
         name="update_profile.html",
         context={
+            "role": attendant.role.value,
             "attendant": attendant,
-            "tit;e": title,
+            "title": title,
             "subtitle": subtitle,
             "existing_properties": attendant.properties,
         },

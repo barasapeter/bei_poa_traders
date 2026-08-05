@@ -3,6 +3,7 @@
     --ui-bg: #f6f7f9;
     --ui-surface: #ffffff;
     --ui-surface-subtle: #fafbfc;
+    --ui-sidebar: #eef1f5;
     --ui-ink: #151922;
     --ui-text: #344054;
     --ui-muted: #788397;
@@ -33,6 +34,7 @@ body {
     background: var(--ui-bg);
     font: 400 14px/1.5 var(--ui-font);
     letter-spacing: -.008em;
+    padding: 10px;
 }
 button, input, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -78,7 +80,7 @@ button .ui-spinner {
     padding: 18px 14px 14px;
     overflow-y: auto;
     color: var(--ui-text);
-    background: var(--ui-surface);
+    background: var(--ui-sidebar);
     border-right: 1px solid var(--ui-line);
     box-shadow: none;
 }
@@ -100,7 +102,7 @@ button .ui-spinner {
     border-radius: 11px;
     text-decoration: none;
 }
-.sidebar-profile:hover { background: #f4f6f9; }
+.sidebar-profile:hover { background: #e3e7ed; }
 .sidebar-profile img, .sidebar-profile-initial {
     width: 44px;
     height: 44px;
@@ -201,11 +203,18 @@ button .ui-spinner {
     display: block;
     flex: 0 0 auto;
     padding: 0;
-    color: #818b9c;
+    color: #596579;
     background: none;
 }
-.sidebar-nav a:hover { color: var(--ui-ink); background: #f4f6f9; }
-.sidebar-nav a.active { color: var(--ui-primary); background: var(--ui-primary-soft); box-shadow: none; }
+.sidebar-nav a:hover i, .sidebar-nav a:hover svg { color: var(--ui-ink); }
+.sidebar-nav a:hover { color: var(--ui-ink); background: #e3e7ed; }
+.sidebar-nav a.active {
+    color: var(--ui-ink);
+    background: #e1e5ec;
+    border-radius: 7px;
+    box-shadow: none;
+    font-weight: 620;
+}
 .sidebar-nav a.active i, .sidebar-nav a.active svg { color: var(--ui-primary); background: none; }
 .sidebar-footer {
     display: flex;

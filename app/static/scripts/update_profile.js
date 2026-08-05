@@ -428,10 +428,10 @@
             }
 
             if (password) {
-                showSuccess('Profile updated successfully! Your password has been changed. You will be redirected to login.');
+                showSuccess('Profile updated successfully! Redirecting to dashboard...');
                 setTimeout(() => {
-                    window.location.href = '/logout';
-                }, 3000);
+                    window.location.assign('/dashboard');
+                }, 700);
                 return;
             }
 
@@ -449,6 +449,10 @@
             } else {
                 showSuccess('Profile updated successfully!');
             }
+
+            setTimeout(() => {
+                window.location.assign('/dashboard');
+            }, 700);
             
             // Clear cropped image data
             croppedImageData = null;

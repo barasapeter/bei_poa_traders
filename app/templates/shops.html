@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bei Poa Traders · Shops</title>
     <link rel="stylesheet" href="/static/styles/dashboard.css" />
-    <link rel="stylesheet" href="/static/styles/shops.css" />
     <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <link rel="stylesheet" href="/static/styles/shops.css" />
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="/static/scripts/lucide_icons.js" defer></script>
 </head>
-<body>
+<body class="shops-page">
 <div class="page-wrapper">
     {% include "_app_sidebar.html" %}
-    <main class="main">
+    <main class="main shops-main">
         <header class="top-bar"><div class="top-bar-left"><button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation"></button><h1><i class="fas fa-store"></i> Shops</h1></div></header>
         {% if role == 'admin' and not shops %}
         <section class="shop-form-card">

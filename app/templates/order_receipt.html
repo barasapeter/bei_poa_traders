@@ -13,7 +13,7 @@
 <main class="receipt-paper">
     <header class="receipt-header">
         <div class="brand"><span>BP</span><div><h1>{{ order.shop_name }}</h1><p>{{ order.shop_location or 'Bei Poa Traders' }}</p></div></div>
-        <div class="receipt-title"><small>OFFICIAL RECEIPT</small><strong>#{{ order.uuid|string|truncate(13, true, '')|upper }}</strong><span>{{ order.created_at.strftime('%d %b %Y · %H:%M') }}</span></div>
+        <div class="receipt-title"><small>OFFICIAL RECEIPT</small><strong>{{ order.uuid|string|truncate(13, true, '')|upper }}</strong><span>{{ order.created_at.strftime('%d %b %Y · %H:%M') }}</span></div>
     </header>
     <section class="receipt-meta">
         <div><small>BILLED TO</small><strong>{{ order.customer_name }}</strong><span>{{ order.customer_business_name or 'Individual customer' }}</span><span>{{ order.customer_location or '' }}</span></div>
@@ -29,7 +29,7 @@
         <dl><div><dt>Order total</dt><dd>KES {{ "{:,.2f}".format(order.total) }}</dd></div>{% if order.properties.get('payment_adjustment') %}<div><dt>Adjustment</dt><dd>KES {{ "{:,.2f}".format(order.properties.get('payment_adjustment')|float) }}</dd></div>{% endif %}<div class="grand-total"><dt>{{ 'Amount paid' if order.properties.get('recorded_payment_amount') else 'Amount due' }}</dt><dd>KES {{ "{:,.2f}".format((order.properties.get('recorded_payment_amount') or order.total)|float) }}</dd></div></dl>
     </section>
     <footer class="receipt-footer">
-        <div><img src="/orders/{{ order.uuid }}/qr.svg" alt="QR code to full order details" /><p><strong>Scan for full order details</strong><br />Verification and complete order record</p></div>
+        <div><img src="{{ url_for('order_qr', order_id=order.uuid) }}" alt="QR code to full order details" /><p><strong>Scan for full order details</strong><br />Verification and complete order record</p></div>
         <p>Thank you for your business.<br /><span>Order ID: {{ order.uuid }}</span></p>
     </footer>
 </main>

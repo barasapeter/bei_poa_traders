@@ -18,14 +18,13 @@
             <div class="top-bar-left">
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-expanded="false"></button>
                 <div class="page-heading">
+                    <h1 style="margin-left: 5px; margin-bottom: 1px;">Dashboard</h1>
                     <div class="workspace-context">
-                        {% if shops %}
-                        <span><i class="fas fa-shop" aria-hidden="true"></i>{% if shops|length == 1 %}{{ shops[0].name }}{% else %}{{ shops|length }} shops{% endif %}</span>
-                        {% else %}
+                        {% if not shops %}
                         <span class="context-status warning"><i class="fas fa-triangle-exclamation"></i>Create a shop to begin</span>
                         {% endif %}
                     </div>
-                    <h1>Dashboard</h1>
+                    
                 </div>
             </div>
             <div class="global-search" id="globalSearch" data-role="{{ role }}">
@@ -43,7 +42,7 @@
         </header>
 
         <section class="overview-section" aria-labelledby="overviewTitle">
-            <div class="section-heading"><div><span class="eyebrow">Business overview</span><h2 id="overviewTitle">At a glance</h2></div><span class="reporting-label">All time</span></div>
+            <div class="section-heading"><div><span class="eyebrow">Shop overview</span><h2 id="overviewTitle">At a glance</h2></div><span class="reporting-label">All time</span></div>
             <article class="revenue-hero">
                 <div class="metric-icon"><i class="fas fa-wallet"></i></div>
                 <div class="revenue-copy"><span class="metric-label">Paid revenue</span><strong>KES {{ "{:,.0f}".format(revenue) }}</strong><span class="metric-support"><i class="fas fa-circle-check"></i>Paid and shipped orders</span></div>
@@ -73,7 +72,7 @@
                         {% for order in recent_orders %}
                         <div class="order-row" data-href="/orders" tabindex="0" role="link" aria-label="View order for {{ order.customer_name }}">
                             <div class="order-avatar" aria-hidden="true">{{ order.customer_name[:1]|upper }}</div>
-                            <div class="order-main"><strong>{{ order.customer_name }}</strong><span>{{ order.created_at.strftime("%d %b %Y · %H:%M") }}</span><small class="record-owner">By <strong>{% if order.attendant_uuid|string == attendant.uuid|string %}You{% else %}{{ order.attendant_name }}{% endif %}</strong> · #{{ order.uuid|string|truncate(8, True, '')|upper }}</small></div>
+                            <div class="order-main"><strong>{{ order.customer_name }}</strong><span>{{ order.created_at.strftime("%d %b %Y · %H:%M") }}</span><small class="record-owner">By <strong>{% if order.attendant_uuid|string == attendant.uuid|string %}You{% else %}{{ order.attendant_name }}{% endif %}</strong> · {{ order.uuid|string|truncate(8, True, '')|upper }}</small></div>
                             <div class="order-summary"><strong>KES {{ "{:,.0f}".format(order.total) }}</strong><span class="order-status {{ order.stage.value }}"><i class="fas {% if order.stage.value == 'shipped' %}fa-truck-fast{% elif order.stage.value == 'paid' %}fa-circle-check{% elif order.stage.value == 'cancelled' %}fa-circle-xmark{% else %}fa-clock{% endif %}" aria-hidden="true"></i>{{ order.stage.value|capitalize }}</span></div>
                         </div>
                         {% else %}<div class="empty-state"><span class="empty-icon"><i class="fas fa-receipt"></i></span><div><strong>No orders yet</strong><p>Completed sales will appear here.</p></div></div>{% endfor %}

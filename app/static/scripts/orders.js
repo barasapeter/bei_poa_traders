@@ -130,7 +130,7 @@
                 ${stageStrip}
                 <ul class="order-card-lines">${lines}</ul>
                 <div class="order-card-foot"><div><span>${paid ? 'Payment recorded' : 'Order total'}</span><strong>${money(paid ? recordedPayment : order.total)}</strong>${paymentContext ? `<small>${paymentContext}</small>` : ''}<small class="record-owner">Created by <strong>${escapeHtml(creator)}</strong></small></div>${next ? `<button class="btn-primary stage-action ${next === 'shipped' ? 'elevated-action' : ''}" data-stage="${next}">${action}</button>` : ''}</div>
-                <div class="order-receipt-bar"><a class="receipt-button" href="/orders/${order.uuid}/receipt" target="_blank" rel="noopener"><span class="receipt-button-icon"><i class="fas fa-receipt"></i></span><span class="receipt-button-copy"><strong>View receipt</strong><small>Print or save PDF</small></span><i class="fas fa-arrow-up-right-from-square receipt-button-arrow"></i></a></div>
+                <div class="order-receipt-bar"><a class="receipt-button" href="/orders/${order.uuid}/receipt"><span class="receipt-button-icon"><i class="fas fa-receipt"></i></span><span class="receipt-button-copy"><strong>View receipt</strong><small>Print or save PDF</small></span><i class="fas fa-arrow-right receipt-button-arrow"></i></a></div>
             </article>`;
         }).join('');
     }

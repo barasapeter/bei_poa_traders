@@ -773,3 +773,64 @@ body {
         max-height: 120px;
     }
 }
+
+/* Profile page aligned with the shared application shell. */
+.profile-page {
+    display: block;
+    align-items: initial;
+    justify-content: initial;
+}
+.profile-main {
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.profile-main .login-wrapper {
+    width: min(720px, 100%);
+    max-width: 720px;
+    min-height: 0;
+    margin: 16px auto 0;
+    overflow: visible;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+}
+.profile-main .login-right {
+    width: 100%;
+    padding: clamp(24px, 4vw, 40px);
+    justify-content: flex-start;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow);
+}
+.profile-intro {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--ui-line);
+}
+.profile-intro > div:last-child { display: grid; gap: 3px; }
+.profile-intro strong { color: var(--ui-ink); font-size: 16px; }
+.profile-intro span { color: var(--ui-muted); font-size: 12px; }
+.profile-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 22px;
+    padding: 10px 12px;
+    color: var(--ui-warning);
+    background: var(--ui-warning-soft);
+    border-radius: var(--ui-radius-sm);
+    font-size: 12px;
+    font-weight: 650;
+}
+.profile-mobile-toggle { position: absolute; top: 0; left: 0; }
+
+@media (max-width: 768px) {
+    .profile-main { padding-top: 56px; }
+    .profile-main .login-wrapper { min-height: 0; margin-top: 0; }
+    .profile-main .login-right { padding: 24px 18px; }
+}
