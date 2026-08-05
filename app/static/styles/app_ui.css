@@ -256,8 +256,6 @@ button .ui-spinner {
 .sidebar-user strong { overflow: hidden; color: var(--ui-ink); font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar-user small { color: var(--ui-muted); font-size: 10px; }
 .logout-btn, .sidebar-toggle, .mobile-toggle, .icon-btn {
-    width: 36px;
-    height: 36px;
     display: grid;
     place-items: center;
     flex: 0 0 auto;
@@ -665,33 +663,36 @@ input:focus, textarea:focus {
 .modern-select-option[aria-selected="true"] { color: var(--ui-primary); background: var(--ui-primary-soft); }
 
 /* Confirmation and feedback */
+html.dialog-open, body.dialog-open { overflow: hidden; overscroll-behavior: none; }
 .action-dialog {
     position: fixed;
     inset: 0;
-    width: min(420px, calc(100vw - 28px));
-    max-height: calc(100dvh - 28px);
+    width: min(470px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
     margin: auto;
     padding: 0;
     overflow: hidden;
     color: var(--ui-text);
     background: white;
     border: 1px solid var(--ui-line);
-    border-radius: 17px;
-    box-shadow: 0 22px 60px rgba(16,24,40,.18) !important;
+    border-radius: 22px;
+    box-shadow: 0 28px 80px rgba(16,24,40,.28) !important;
+    animation: dialog-enter .2s ease-out;
 }
-.action-dialog::backdrop { background: rgba(15,20,30,.46); backdrop-filter: blur(3px); }
-.action-dialog-card { padding: 18px; background: white; }
+.action-dialog::backdrop { background: rgba(15,20,30,.58); backdrop-filter: blur(6px); }
+.action-dialog-card { max-height: calc(100dvh - 32px); grid-template-columns: 1fr; gap: 14px; padding: 26px; overflow-y: auto; background: white; }
 .dialog-icon {
-    width: 38px;
-    height: 38px;
+    width: 46px;
+    height: 46px;
     display: flex !important;
     align-items: center;
     justify-content: center;
     align-self: start;
+    justify-self: center;
     padding: 0;
     color: var(--ui-primary);
     background: var(--ui-primary-soft);
-    border-radius: 10px;
+    border-radius: 14px;
     line-height: 0;
 }
 .dialog-icon > i, .dialog-icon > svg {
@@ -710,9 +711,14 @@ input:focus, textarea:focus {
     flex: 0 0 auto;
     margin: 0;
 }
-.dialog-copy h2 { font-size: 15px; }
-.dialog-copy p { color: var(--ui-muted); font-size: 11px; }
-.dialog-password > div { border-color: var(--ui-line-strong); background: #fafbfc; }
+.dialog-copy { padding-top: 0; text-align: center; }
+.dialog-eyebrow { display: block; margin-bottom: 4px; color: var(--ui-primary); font-size: 10px; letter-spacing: .1em; }
+.action-dialog.danger .dialog-eyebrow { color: var(--ui-danger); }
+.dialog-copy h2 { margin: 0 0 7px; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
+.dialog-copy p { margin: 0; color: var(--ui-muted); font-size: 13px; line-height: 1.65; }
+.dialog-password { margin-top: 6px; text-align: left; }
+.dialog-password > span { margin-bottom: 7px; font-size: 12px; }
+.dialog-password > div { min-height: 46px; border-color: var(--ui-line-strong); background: #fafbfc; border-radius: 12px; }
 .dialog-password > div:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px rgba(49,91,234,.1); }
 .dialog-password input,
 .dialog-password input:hover,
@@ -725,12 +731,29 @@ input:focus, textarea:focus {
     outline: 0 !important;
     box-shadow: none !important;
 }
-.dialog-actions button { min-height: 38px; border-radius: 9px; font-size: 11px; }
-.dialog-confirm { background: var(--ui-primary); }
-.payment-dialog-card { display: grid; gap: 14px; padding: 20px; background: white; }
+.dialog-error { min-height: 0; margin-top: -8px; font-size: 12px; }
+.dialog-error:empty { display: none; }
+.dialog-actions { gap: 10px; margin: 2px -26px -26px; padding: 16px 26px; border-top: 1px solid var(--ui-line); background: #fafbfc; }
+.dialog-actions button { min-width: 100px; min-height: 42px; padding: 10px 16px; border-radius: 11px; font-size: 12px; font-weight: 700 !important; transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+.dialog-actions button:active { transform: translateY(1px); }
+.dialog-cancel { border: 1px solid var(--ui-line-strong) !important; background: white; }
+.dialog-cancel:hover { background: #f3f5f8; }
+.dialog-confirm { background: var(--ui-primary); box-shadow: 0 6px 16px rgba(49,91,234,.2); }
+.action-dialog.danger .dialog-confirm { box-shadow: 0 6px 16px rgba(180,35,24,.2); }
+.payment-dialog-card { max-height: calc(100dvh - 32px); display: grid; gap: 18px; padding: 26px; overflow-y: auto; background: white; }
 .payment-dialog-head span { color: var(--ui-primary); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-.payment-dialog-head h2 { margin: 3px 0 5px; color: var(--ui-ink); font-size: 18px; }
-.payment-dialog-head p { margin: 0; color: var(--ui-muted); font-size: 12px; line-height: 1.55; }
+.payment-dialog-head h2 { margin: 5px 0 7px; color: var(--ui-ink); font-size: 21px; letter-spacing: -.02em; }
+.payment-dialog-head p { margin: 0; color: var(--ui-muted); font-size: 13px; line-height: 1.65; }
+.payment-dialog-card .dialog-actions { margin: 2px -26px -26px; }
+.modal-content button { font-weight: 700 !important; }
+@keyframes dialog-enter { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .action-dialog { animation: none; } }
+@media (max-width: 520px) {
+    .action-dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); border-radius: 18px; }
+    .action-dialog-card, .payment-dialog-card { padding: 22px 20px; }
+    .dialog-actions, .payment-dialog-card .dialog-actions { margin: 0 -20px -22px; padding: 14px 20px; }
+    .dialog-actions button { flex: 1; min-width: 0; }
+}
 .calculated-payment {
     display: flex;
     align-items: center;
@@ -996,6 +1019,8 @@ input:not([type="hidden"]):not([type="file"]), textarea { font-size: 14px; }
 .order-stage-strip { font-size: 11px; }
 .order-card-foot > div span, .order-card-foot > div small { font-size: 11px; }
 .order-card-foot > div strong { font-size: 18px; }
+.record-owner { display: block; margin-top: 4px; color: var(--ui-muted); }
+.record-owner strong { display: inline !important; margin: 0 !important; color: var(--ui-ink); font-size: inherit !important; font-weight: 750; }
 .order-form-card h2 { font-size: 15px; }
 .order-form-card label, .order-inline-link, .auto-selection { font-size: 12px; }
 .order-line strong { font-size: 13px; }

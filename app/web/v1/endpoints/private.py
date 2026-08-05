@@ -1,5 +1,7 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import templates
@@ -7,12 +9,14 @@ from app.api.v1.dependencies.services import (
     get_attendant_service,
     get_customer_service,
     get_dashboard_service,
+    get_order_service,
     get_shop_service,
 )
 from app.models.attendant import AttendantRole
 from app.services.attendant_service import AttendantService
 from app.services.customer_service import CustomerService
 from app.services.dashboard_service import DashboardService
+from app.services.order_service import OrderService
 from app.services.shop_service import ShopService
 
 router = APIRouter()
@@ -88,6 +92,73 @@ async def orders(
         name="orders.html",
         context={"role": attendant.role.value, "attendant": attendant},
     )
+
+
+async def _order_page_context(
+    request: Request,
+    order_id,
+    attendant_service: AttendantService,
+    order_service: OrderService,
+):
+    attendant = await ensure_login(request=request, service=attendant_service)
+    if attendant is None:
+        return None, RedirectResponse(url="/")
+    order = await order_service.get_order(order_id, attendant=attendant)
+    return {
+        "role": attendant.role.value,
+        "attendant": attendant,
+        "order": order,
+    }, None
+
+
+@router.get("/orders/{order_id}/receipt", name="order_receipt")
+async def order_receipt(
+    order_id: UUID,
+    request: Request,
+    attendant_service: AttendantService = Depends(get_attendant_service),
+    order_service: OrderService = Depends(get_order_service),
+):
+    context, redirect = await _order_page_context(
+        request, order_id, attendant_service, order_service
+    )
+    if redirect:
+        return redirect
+    return templates.TemplateResponse(request=request, name="order_receipt.html", context=context)
+
+
+@router.get("/orders/{order_id}/details", name="order_details")
+async def order_details(
+    order_id: UUID,
+    request: Request,
+    attendant_service: AttendantService = Depends(get_attendant_service),
+    order_service: OrderService = Depends(get_order_service),
+):
+    context, redirect = await _order_page_context(
+        request, order_id, attendant_service, order_service
+    )
+    if redirect:
+        return redirect
+    return templates.TemplateResponse(request=request, name="order_details.html", context=context)
+
+
+@router.get("/orders/{order_id}/qr.svg", name="order_qr")
+async def order_qr(
+    order_id: UUID,
+    request: Request,
+    attendant_service: AttendantService = Depends(get_attendant_service),
+    order_service: OrderService = Depends(get_order_service),
+):
+    context, redirect = await _order_page_context(
+        request, order_id, attendant_service, order_service
+    )
+    if redirect:
+        return redirect
+    import qrcode
+    import qrcode.image.svg
+
+    details_url = str(request.url_for("order_details", order_id=str(order_id)))
+    image = qrcode.make(details_url, image_factory=qrcode.image.svg.SvgPathImage, border=2)
+    return Response(content=image.to_string(), media_type="image/svg+xml")
 
 
 @router.get("/products")

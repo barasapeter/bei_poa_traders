@@ -199,6 +199,8 @@ class OrderService:
                 "price_at_order": line.price_at_order,
                 "quantity": line.quantity,
                 "total_cost": line.total_cost,
+                "item_description": line.item.description,
+                "item_properties": line.item.properties,
             }
             for line in order.basket_entries
         ]
@@ -206,9 +208,17 @@ class OrderService:
             uuid=order.uuid,
             customer_uuid=order.customer_uuid,
             customer_name=order.customer.name,
+            customer_id_number=order.customer.id_number,
+            customer_business_name=order.customer.business_name,
+            customer_location=order.customer.location,
+            customer_properties=order.customer.properties,
             shop_uuid=order.customer.business_id,
+            shop_name=order.customer.business.name,
+            shop_location=order.customer.business.location,
+            shop_properties=order.customer.business.properties,
             attendant_uuid=order.attendant_uuid,
             attendant_name=order.attendant.name,
+            attendant_role=order.attendant.role.value,
             stage=order.stage,
             status=order.status,
             total=sum((line.total_cost for line in order.basket_entries), Decimal("0")),

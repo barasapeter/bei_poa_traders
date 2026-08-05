@@ -5,56 +5,115 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bei Poa Traders · New Order</title>
     <link rel="stylesheet" href="/static/styles/dashboard.css" />
-    <link rel="stylesheet" href="/static/styles/orders.css" />
+    <link rel="stylesheet" href="/static/styles/orders.css?v=6" />
     <link rel="stylesheet" href="/static/styles/modern_select.css?v=7" />
-    <link rel="stylesheet" href="/static/styles/app_ui.css?v=4" />
+    <link rel="stylesheet" href="/static/styles/app_ui.css?v=5" />
+    <link rel="stylesheet" href="/static/styles/create_order.css?v=1" />
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="/static/scripts/lucide_icons.js" defer></script>
 </head>
 <body>
-<div class="order-create-page">
-    <header class="order-create-header">
-        <a href="/orders"><i class="fas fa-arrow-left"></i> Orders</a>
-        <div><h1>New Order</h1><p>Record the customer's requested goods.</p></div>
-    </header>
-    {% if not shops %}
-    <div class="order-notice error"><i class="fas fa-triangle-exclamation"></i> No shop is assigned to this account. Create or assign a shop first.</div>
-    {% endif %}
-    <form id="orderForm" class="order-create-grid">
-        <section class="order-form-card">
-            <h2><i class="fas fa-user"></i> Customer</h2>
-            {% if shops|length != 1 %}
-            <label for="orderShop">Shop *</label>
-            <select id="orderShop" required {% if not shops %}disabled{% endif %}>
-                <option value="">Select shop</option>
-                {% for shop in shops %}<option value="{{ shop.uuid }}">{{ shop.name }}</option>{% endfor %}
-            </select>
-            {% else %}
-            <input id="orderShop" type="hidden" value="{{ shops[0].uuid }}" />
-            {% endif %}
-            <label for="orderCustomer">Customer *</label>
-            <select id="orderCustomer" required disabled data-empty-action="/customers/create" data-empty-action-label="Add customer"><option value="">Select a shop first</option></select>
-            <a href="/customers/create" class="order-inline-link"><i class="fas fa-user-plus"></i> New customer</a>
-            <label for="orderNotes">Order notes</label>
-            <textarea id="orderNotes" maxlength="1000" rows="3" placeholder="Pickup, driver or delivery instructions"></textarea>
-        </section>
-        <section class="order-form-card products-card">
-            <h2><i class="fas fa-boxes"></i> Products</h2>
-            <div class="line-adder">
-                <select id="orderItem" disabled data-empty-action="/products/create" data-empty-action-label="Add product"><option value="">Select a shop first</option></select>
-                <input id="orderQuantity" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="Quantity" />
-                <button id="addOrderLine" type="button" class="btn-primary" disabled><i class="fas fa-plus"></i> Add</button>
+<div class="page-wrapper">
+    {% include "_app_sidebar.html" %}
+    <main class="main order-workspace">
+        <header class="order-page-head">
+            <div class="order-head-copy">
+                <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation"></button>
+                <a href="/orders" class="order-back" aria-label="Back to orders"><i class="fas fa-arrow-left"></i></a>
+                <div>
+                    <span class="order-eyebrow">Sales order</span>
+                    <h1>Create a new order</h1>
+                    <p>Select a customer, then build their cart.</p>
+                </div>
             </div>
-            <a href="/products/create" id="noProductsAction" class="order-inline-link" hidden><i class="fas fa-plus"></i> Add your first product</a>
-            <div id="orderLines" class="order-lines"><div class="line-empty">No products added.</div></div>
-            <div class="order-total"><span>Total</span><strong id="orderTotal">KES 0.00</strong></div>
-        </section>
-        <div id="orderMessage" class="order-notice" aria-live="polite"></div>
-        <button id="createOrderButton" class="btn-primary create-order-button" type="submit" disabled><i class="fas fa-receipt"></i> Place Order</button>
-    </form>
+            <a href="/orders" class="btn-secondary order-cancel">Cancel</a>
+        </header>
+
+        {% if not shops %}
+        <div class="order-notice error show order-page-alert"><i class="fas fa-triangle-exclamation"></i> No shop is assigned to this account. Assign a shop before creating an order.</div>
+        {% endif %}
+
+        <form id="orderForm" class="new-order-layout" novalidate>
+            <div class="order-builder">
+                <section class="order-step-card customer-step">
+                    <header class="step-heading">
+                        <span class="step-number">1</span>
+                        <div><h2>Order details</h2><p>Choose where the sale belongs and who it is for.</p></div>
+                    </header>
+                    <div class="detail-fields">
+                        {% if shops|length != 1 %}
+                        <div class="field-group">
+                            <label for="orderShop">Shop <span>*</span></label>
+                            <select id="orderShop" required {% if not shops %}disabled{% endif %}>
+                                <option value="">Select shop</option>
+                                {% for shop in shops %}<option value="{{ shop.uuid }}">{{ shop.name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        {% else %}
+                        <input id="orderShop" type="hidden" value="{{ shops[0].uuid }}" />
+                        <div class="context-chip"><i class="fas fa-store"></i><span><small>Shop</small><strong>{{ shops[0].name }}</strong></span></div>
+                        {% endif %}
+                        <div class="field-group customer-field">
+                            <div class="field-label-row"><label for="orderCustomer">Customer <span>*</span></label><a href="/customers/create"><i class="fas fa-user-plus"></i> New customer</a></div>
+                            <select id="orderCustomer" required disabled data-empty-action="/customers/create" data-empty-action-label="Add customer"><option value="">Select a shop first</option></select>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="order-step-card product-step">
+                    <header class="step-heading">
+                        <span class="step-number">2</span>
+                        <div><h2>Add products</h2><p>Find an item, set its quantity, and add it to the cart.</p></div>
+                        <span id="cartCountBadge" class="cart-count-badge">0 items</span>
+                    </header>
+                    <div class="product-adder">
+                        <div class="field-group product-picker">
+                            <label for="orderItem">Product</label>
+                            <select id="orderItem" disabled data-empty-action="/products/create" data-empty-action-label="Add product"><option value="">Select a shop first</option></select>
+                        </div>
+                        <div class="field-group quantity-picker">
+                            <label for="orderQuantity">Quantity</label>
+                            <div class="quantity-control">
+                                <button id="quantityDown" type="button" aria-label="Decrease quantity">−</button>
+                                <input id="orderQuantity" type="number" min="1" step="1" value="1" inputmode="numeric" />
+                                <button id="quantityUp" type="button" aria-label="Increase quantity">+</button>
+                            </div>
+                        </div>
+                        <button id="addOrderLine" type="button" class="btn-primary add-product-button" disabled><i class="fas fa-plus"></i> Add to cart</button>
+                    </div>
+                    <div id="selectedProductHint" class="product-hint" aria-live="polite"></div>
+                    <a href="/products/create" id="noProductsAction" class="empty-action" hidden><i class="fas fa-plus"></i> Add your first product</a>
+                    <div id="orderLines" class="cart-lines" aria-live="polite">
+                        <div class="cart-empty"><span><i class="fas fa-shopping-basket"></i></span><strong>Your cart is empty</strong><p>Select a product above to start this order.</p></div>
+                    </div>
+                </section>
+
+                <section class="order-step-card notes-step">
+                    <header class="step-heading compact">
+                        <span class="step-number">3</span>
+                        <div><h2>Order note <small>Optional</small></h2><p>Add pickup, driver, or delivery instructions.</p></div>
+                    </header>
+                    <textarea id="orderNotes" maxlength="1000" rows="3" placeholder="e.g. Customer will collect on Friday morning"></textarea>
+                    <span id="notesCounter" class="notes-counter">0 / 1000</span>
+                </section>
+            </div>
+
+            <aside class="order-summary-card">
+                <div class="summary-head"><span><i class="fas fa-shopping-cart"></i></span><div><h2>Order summary</h2><p>Review before placing</p></div></div>
+                <dl class="summary-breakdown">
+                    <div><dt>Products</dt><dd id="summaryProducts">0</dd></div>
+                    <div><dt>Total units</dt><dd id="summaryUnits">0</dd></div>
+                </dl>
+                <div class="summary-total"><span>Order total</span><strong id="orderTotal">KES 0.00</strong></div>
+                <div id="orderMessage" class="order-notice" role="status" aria-live="polite"></div>
+                <button id="createOrderButton" class="btn-primary place-order-button" type="submit" disabled><i class="fas fa-lock"></i><span>Place order</span></button>
+                <p class="secure-note"><i class="fas fa-shield-alt"></i> You’ll confirm with your password. Prices and stock are verified securely when the order is placed.</p>
+            </aside>
+        </form>
+    </main>
 </div>
 <script src="/static/scripts/dashboard.js"></script>
 <script src="/static/scripts/modern_select.js?v=6"></script>
-<script src="/static/scripts/create_order.js"></script>
+<script src="/static/scripts/create_order.js?v=2"></script>
 </body>
 </html>

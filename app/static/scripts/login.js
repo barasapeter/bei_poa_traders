@@ -11,8 +11,10 @@
     toggleBtn.addEventListener('click', function() {
         const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
         passInput.setAttribute('type', type);
-        this.querySelector('i').classList.toggle('fa-eye');
-        this.querySelector('i').classList.toggle('fa-eye-slash');
+        this.setAttribute('aria-label', type === 'password' ? 'Show password' : 'Hide password');
+        this.innerHTML = type === 'password'
+            ? '<i class="fas fa-eye"></i>'
+            : '<i class="fas fa-eye-slash"></i>';
     });
 
     function showError(message) {
@@ -37,7 +39,7 @@
         }
 
         loginBtn.disabled = true;
-        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Signing in…</span>';
 
         try {
             const response = await fetch('/api/v1/auth', {
@@ -72,7 +74,7 @@
             showError('Network error. Please check your connection.');
         } finally {
             loginBtn.disabled = false;
-            loginBtn.innerHTML = '<i class="fas fa-arrow-right-to-bracket"></i> Sign In';
+            loginBtn.innerHTML = '<span>Sign in</span><i class="fas fa-arrow-right"></i>';
         }
     });
 

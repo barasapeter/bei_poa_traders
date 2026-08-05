@@ -6,25 +6,34 @@
 
     function escapeHtml(value) {
         const node = document.createElement('span');
-        node.textContent = value || '—';
+        node.textContent = value || '';
         return node.innerHTML;
     }
     function phone(customer) {
-        return customer.properties?.contacts?.main_phone || '—';
+        return customer.properties?.contacts?.main_phone || '';
+    }
+    function detail(className, value) {
+        if (!value || !String(value).trim()) return '';
+        return `<div class="${className}">${escapeHtml(value)}</div>`;
     }
     function render(customers) {
         if (!customers.length) {
             list.innerHTML = '<div class="empty-state"><i class="fas fa-user-group"></i><p>No customers found.</p><a href="/customers/create">Add the first customer</a></div>';
             return;
         }
-        list.innerHTML = customers.map(customer => `
+        list.innerHTML = customers.map(customer => {
+            const idNumber = customer.id_number && String(customer.id_number).trim()
+                ? `<small>${escapeHtml(customer.id_number)}</small>`
+                : '';
+            return `
             <article class="customer-row" data-id="${customer.uuid}">
-                <div><strong>${escapeHtml(customer.name)}</strong><small>${escapeHtml(customer.id_number)}</small></div>
-                <div>${escapeHtml(customer.business_name)}</div>
-                <div>${escapeHtml(customer.location)}</div>
-                <div>${escapeHtml(phone(customer))}</div>
+                <div class="customer-identity"><strong>${escapeHtml(customer.name)}</strong>${idNumber}</div>
+                ${detail('customer-business', customer.business_name)}
+                ${detail('customer-location', customer.location)}
+                ${detail('customer-contact', phone(customer))}
                 <div class="row-actions"><button class="delete-customer" aria-label="Delete ${escapeHtml(customer.name)}"><i class="fas fa-trash"></i></button></div>
-            </article>`).join('');
+            </article>`;
+        }).join('');
     }
     async function loadCustomers() {
         list.setAttribute('aria-busy', 'true');

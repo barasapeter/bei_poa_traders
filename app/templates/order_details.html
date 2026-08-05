@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Order details · {{ order.uuid }}</title><link rel="stylesheet" href="/static/styles/order_receipt.css" /></head>
+<body class="details-page">
+<nav class="receipt-toolbar"><a class="toolbar-button" href="/orders/{{ order.uuid }}/receipt">View receipt</a></nav>
+<main class="details-shell">
+    <header class="details-hero"><div><small>VERIFIED ORDER RECORD</small><h1>{{ order.customer_name }}</h1><p>{{ order.uuid }}</p></div><span class="receipt-status">{{ order.stage.value|upper }}</span></header>
+    <section class="detail-grid">
+        <article><h2>Order</h2><dl><div><dt>Status</dt><dd>{{ order.status|title }}</dd></div><div><dt>Stage</dt><dd>{{ order.stage.value|title }}</dd></div><div><dt>Created</dt><dd>{{ order.created_at.strftime('%d %b %Y, %H:%M:%S %Z') }}</dd></div><div><dt>Last updated</dt><dd>{{ order.updated_at.strftime('%d %b %Y, %H:%M:%S %Z') }}</dd></div><div><dt>Total</dt><dd>KES {{ "{:,.2f}".format(order.total) }}</dd></div></dl></article>
+        <article><h2>Customer</h2><dl><div><dt>Name</dt><dd>{{ order.customer_name }}</dd></div><div><dt>Business</dt><dd>{{ order.customer_business_name or '—' }}</dd></div><div><dt>ID number</dt><dd>{{ order.customer_id_number or '—' }}</dd></div><div><dt>Location</dt><dd>{{ order.customer_location or '—' }}</dd></div><div><dt>Customer ID</dt><dd>{{ order.customer_uuid }}</dd></div></dl></article>
+        <article><h2>Shop</h2><dl><div><dt>Name</dt><dd>{{ order.shop_name }}</dd></div><div><dt>Location</dt><dd>{{ order.shop_location or '—' }}</dd></div><div><dt>Shop ID</dt><dd>{{ order.shop_uuid }}</dd></div></dl></article>
+        <article><h2>Attendant</h2><dl><div><dt>Name</dt><dd>{{ order.attendant_name }}</dd></div><div><dt>Role</dt><dd>{{ order.attendant_role|title }}</dd></div><div><dt>Attendant ID</dt><dd>{{ order.attendant_uuid }}</dd></div></dl></article>
+    </section>
+    <section class="details-card"><h2>Line items</h2><table><thead><tr><th>Product</th><th>Product ID</th><th>Quantity</th><th>Price</th><th>Total</th></tr></thead><tbody>{% for line in order.lines %}<tr><td><strong>{{ line.item_name }}</strong><small>{{ line.item_description or '—' }}</small></td><td class="mono">{{ line.item_uuid }}</td><td>{{ line.quantity }} {{ line.unit }}</td><td>KES {{ "{:,.2f}".format(line.price_at_order) }}</td><td>KES {{ "{:,.2f}".format(line.total_cost) }}</td></tr>{% endfor %}</tbody></table></section>
+    <section class="detail-grid metadata"><article><h2>Order metadata</h2><pre>{{ order.properties|tojson(indent=2) }}</pre></article><article><h2>Customer metadata</h2><pre>{{ order.customer_properties|tojson(indent=2) }}</pre></article><article><h2>Shop metadata</h2><pre>{{ order.shop_properties|tojson(indent=2) }}</pre></article><article><h2>Product metadata</h2>{% for line in order.lines %}<h3>{{ line.item_name }}</h3><pre>{{ line.item_properties|tojson(indent=2) }}</pre>{% endfor %}</article></section>
+</main>
+</body></html>

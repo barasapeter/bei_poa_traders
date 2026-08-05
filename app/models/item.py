@@ -38,3 +38,7 @@ class Item(UUIDPrimaryKeyMixin, PropertiesMixin, TimestampMixin, Base):
     shop: Mapped[Shop] = relationship(back_populates="items")
     attendant: Mapped[Attendant] = relationship(back_populates="items")
     basket_entries: Mapped[list[Basket]] = relationship(back_populates="item")
+
+    @property
+    def attendant_name(self) -> str:
+        return self.attendant.name

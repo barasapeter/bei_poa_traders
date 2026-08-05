@@ -15,9 +15,18 @@ class ItemBase(BaseModel):
     stock: int = Field(default=0, ge=0)
     properties: dict[str, Any] = Field(default_factory=dict)
 
-    @field_validator("name", "description", "unit", mode="before")
+    @field_validator("name", "unit", mode="before")
     @classmethod
-    def normalize_text(cls, value: Any) -> Any:
+    def normalize_required_text(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            value = value.strip()
+        if not value:
+            raise ValueError("must not be blank")
+        return value
+
+    @field_validator("description", mode="before")
+    @classmethod
+    def normalize_description(cls, value: Any) -> Any:
         if isinstance(value, str):
             return value.strip() or None
         return value
@@ -35,9 +44,26 @@ class ItemUpdate(BaseModel):
     stock: int | None = Field(default=None, ge=0)
     properties: dict[str, Any] | None = None
 
+    @field_validator("name", "unit", mode="before")
+    @classmethod
+    def normalize_required_text(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            value = value.strip()
+        if not value:
+            raise ValueError("must not be blank")
+        return value
+
+    @field_validator("description", mode="before")
+    @classmethod
+    def normalize_description(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
+
 
 class ItemRead(ItemBase):
     model_config = ConfigDict(from_attributes=True)
 
     uuid: UUID
     attendant_uuid: UUID
+    attendant_name: str

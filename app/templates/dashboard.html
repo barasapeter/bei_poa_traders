@@ -18,7 +18,6 @@
             <div class="top-bar-left">
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-expanded="false"></button>
                 <div class="page-heading">
-                    <h1>Dashboard</h1>
                     <div class="workspace-context">
                         {% if shops %}
                         <span><i class="fas fa-shop" aria-hidden="true"></i>{% if shops|length == 1 %}{{ shops[0].name }}{% else %}{{ shops|length }} shops{% endif %}</span>
@@ -26,6 +25,7 @@
                         <span class="context-status warning"><i class="fas fa-triangle-exclamation"></i>Create a shop to begin</span>
                         {% endif %}
                     </div>
+                    <h1>Dashboard</h1>
                 </div>
             </div>
             <div class="global-search" id="globalSearch" data-role="{{ role }}">
@@ -73,7 +73,7 @@
                         {% for order in recent_orders %}
                         <div class="order-row" data-href="/orders" tabindex="0" role="link" aria-label="View order for {{ order.customer_name }}">
                             <div class="order-avatar" aria-hidden="true">{{ order.customer_name[:1]|upper }}</div>
-                            <div class="order-main"><strong>{{ order.customer_name }}</strong><span>{{ order.created_at.strftime("%d %b %Y · %H:%M") }}</span><small>By {{ order.attendant_name }} · #{{ order.uuid|string|truncate(8, True, '')|upper }}</small></div>
+                            <div class="order-main"><strong>{{ order.customer_name }}</strong><span>{{ order.created_at.strftime("%d %b %Y · %H:%M") }}</span><small class="record-owner">By <strong>{% if order.attendant_uuid|string == attendant.uuid|string %}You{% else %}{{ order.attendant_name }}{% endif %}</strong> · #{{ order.uuid|string|truncate(8, True, '')|upper }}</small></div>
                             <div class="order-summary"><strong>KES {{ "{:,.0f}".format(order.total) }}</strong><span class="order-status {{ order.stage.value }}"><i class="fas {% if order.stage.value == 'shipped' %}fa-truck-fast{% elif order.stage.value == 'paid' %}fa-circle-check{% elif order.stage.value == 'cancelled' %}fa-circle-xmark{% else %}fa-clock{% endif %}" aria-hidden="true"></i>{{ order.stage.value|capitalize }}</span></div>
                         </div>
                         {% else %}<div class="empty-state"><span class="empty-icon"><i class="fas fa-receipt"></i></span><div><strong>No orders yet</strong><p>Completed sales will appear here.</p></div></div>{% endfor %}

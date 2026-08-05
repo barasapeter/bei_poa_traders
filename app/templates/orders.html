@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bei Poa Traders · Orders</title>
     <link rel="stylesheet" href="/static/styles/dashboard.css" />
-    <link rel="stylesheet" href="/static/styles/orders.css" />
+    <link rel="stylesheet" href="/static/styles/orders.css?v=5" />
     <link rel="stylesheet" href="/static/styles/app_ui.css" />
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="/static/scripts/lucide_icons.js" defer></script>
@@ -24,12 +24,12 @@
             <button class="order-filter" data-stage="paid">Paid</button>
             <button class="order-filter" data-stage="shipped">Shipped</button>
         </div>
-        <section id="ordersList" class="orders-list" aria-live="polite">
+        <section id="ordersList" class="orders-list" data-current-attendant="{{ attendant.uuid }}" aria-live="polite">
             <div class="orders-empty"><i class="fas fa-spinner fa-spin"></i><p>Loading orders…</p></div>
         </section>
     </main>
 </div>
 <script src="/static/scripts/dashboard.js"></script>
-<script src="/static/scripts/orders.js"></script>
+<script src="/static/scripts/orders.js?v=4"></script>
 </body>
 </html>

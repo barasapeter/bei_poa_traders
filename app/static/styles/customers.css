@@ -5,6 +5,11 @@
 .customer-row strong, .customer-row small { display: block; }
 .customer-row strong { color: #1A2B4C; }
 .customer-row small { color: #8ba0bc; margin-top: .25rem; }
+.customer-identity { grid-column: 1; }
+.customer-business { grid-column: 2; }
+.customer-location { grid-column: 3; }
+.customer-contact { grid-column: 4; }
+.row-actions { grid-column: 5; }
 .row-actions button { border: 0; border-radius: 9px; padding: .55rem; color: #b33a34; background: #fef2f2; cursor: pointer; }
 .empty-state { padding: 4rem 1rem; text-align: center; color: #8ba0bc; }
 .empty-state i { font-size: 2rem; color: #F59B5B; margin-bottom: .8rem; }
@@ -13,6 +18,6 @@
 @media (max-width: 820px) {
     .customer-header { display: none; }
     .customer-row { grid-template-columns: 1fr auto; }
-    .customer-row > div:nth-child(2), .customer-row > div:nth-child(3), .customer-row > div:nth-child(4) { grid-column: 1; }
+    .customer-identity, .customer-business, .customer-location, .customer-contact { grid-column: 1; }
     .customer-row .row-actions { grid-column: 2; grid-row: 1; }
 }

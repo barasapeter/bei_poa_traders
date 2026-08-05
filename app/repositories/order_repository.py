@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.basket import Basket
+from app.models.customer import Customer
 from app.models.order import Order
 
 
@@ -26,7 +27,7 @@ class OrderRepository:
             select(Order)
             .where(Order.uuid == order_id)
             .options(
-                selectinload(Order.customer),
+                selectinload(Order.customer).selectinload(Customer.business),
                 selectinload(Order.attendant),
                 selectinload(Order.basket_entries).selectinload(Basket.item),
             )
@@ -39,14 +40,12 @@ class OrderRepository:
     async def list(
         self, *, shop_ids: list[UUID], limit: int, offset: int
     ) -> list[Order]:
-        from app.models.customer import Customer
-
         result = await self.session.execute(
             select(Order)
             .join(Customer)
             .where(Customer.business_id.in_(shop_ids))
             .options(
-                selectinload(Order.customer),
+                selectinload(Order.customer).selectinload(Customer.business),
                 selectinload(Order.attendant),
                 selectinload(Order.basket_entries).selectinload(Basket.item),
             )

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Receipt {{ order.uuid|string|truncate(13, true, '')|upper }}</title>
+    <link rel="stylesheet" href="/static/styles/order_receipt.css" />
+</head>
+<body>
+<nav class="receipt-toolbar">
+    <button type="button" onclick="window.print()">Print / Save PDF</button>
+</nav>
+<main class="receipt-paper">
+    <header class="receipt-header">
+        <div class="brand"><span>BP</span><div><h1>{{ order.shop_name }}</h1><p>{{ order.shop_location or 'Bei Poa Traders' }}</p></div></div>
+        <div class="receipt-title"><small>OFFICIAL RECEIPT</small><strong>#{{ order.uuid|string|truncate(13, true, '')|upper }}</strong><span>{{ order.created_at.strftime('%d %b %Y · %H:%M') }}</span></div>
+    </header>
+    <section class="receipt-meta">
+        <div><small>BILLED TO</small><strong>{{ order.customer_name }}</strong><span>{{ order.customer_business_name or 'Individual customer' }}</span><span>{{ order.customer_location or '' }}</span></div>
+        <div><small>ORDER STATUS</small><strong class="receipt-status">{{ order.stage.value|upper }}</strong><span>{{ order.status|title }}</span></div>
+        <div><small>SERVED BY</small><strong>{{ order.attendant_name }}</strong><span>{{ order.attendant_role|title }}</span></div>
+    </section>
+    <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead>
+        <tbody>{% for line in order.lines %}<tr><td><strong>{{ line.item_name }}</strong><small>{{ line.item_description or line.unit }}</small></td><td>{{ line.quantity }} {{ line.unit }}</td><td>KES {{ "{:,.2f}".format(line.price_at_order) }}</td><td>KES {{ "{:,.2f}".format(line.total_cost) }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <section class="receipt-summary">
+        <div class="receipt-notes"><small>ORDER NOTES</small><p>{{ order.properties.get('notes') or 'No additional notes.' }}</p>{% if order.properties.get('payment_note') %}<small>PAYMENT NOTE</small><p>{{ order.properties.get('payment_note') }}</p>{% endif %}</div>
+        <dl><div><dt>Order total</dt><dd>KES {{ "{:,.2f}".format(order.total) }}</dd></div>{% if order.properties.get('payment_adjustment') %}<div><dt>Adjustment</dt><dd>KES {{ "{:,.2f}".format(order.properties.get('payment_adjustment')|float) }}</dd></div>{% endif %}<div class="grand-total"><dt>{{ 'Amount paid' if order.properties.get('recorded_payment_amount') else 'Amount due' }}</dt><dd>KES {{ "{:,.2f}".format((order.properties.get('recorded_payment_amount') or order.total)|float) }}</dd></div></dl>
+    </section>
+    <footer class="receipt-footer">
+        <div><img src="/orders/{{ order.uuid }}/qr.svg" alt="QR code to full order details" /><p><strong>Scan for full order details</strong><br />Verification and complete order record</p></div>
+        <p>Thank you for your business.<br /><span>Order ID: {{ order.uuid }}</span></p>
+    </footer>
+</main>
+</body>
+</html>

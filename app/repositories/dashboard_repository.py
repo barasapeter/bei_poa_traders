@@ -76,6 +76,7 @@ class DashboardRepository:
                 Order.stage,
                 Order.status,
                 Order.created_at,
+                Order.attendant_uuid,
                 Customer.name.label("customer_name"),
                 Attendant.name.label("attendant_name"),
                 effective_total.label("total"),

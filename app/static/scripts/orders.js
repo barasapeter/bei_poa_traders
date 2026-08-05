@@ -1,6 +1,7 @@
 (function () {
     const list = document.getElementById('ordersList');
     const filters = document.querySelectorAll('.order-filter');
+    const currentAttendant = list?.dataset.currentAttendant;
     let orders = [];
     let selectedStage = '';
 
@@ -14,7 +15,11 @@
     }
     function collectPayment(order) {
         return new Promise(resolve => {
-            document.querySelector('.payment-entry-dialog')?.remove();
+            const previousDialog = document.querySelector('.payment-entry-dialog');
+            if (previousDialog) {
+                previousDialog.remove();
+                window.setDialogScrollLock?.(false);
+            }
             const dialog = document.createElement('dialog');
             dialog.className = 'action-dialog payment-entry-dialog';
             dialog.innerHTML = `
@@ -66,6 +71,7 @@
                 settled = true;
                 dialog.close();
                 dialog.remove();
+                window.setDialogScrollLock?.(false);
                 resolve(value);
             }
             amountInput.addEventListener('input', updateDifference);
@@ -88,6 +94,7 @@
                 finish({amount: amount.toFixed(2), note: noteInput.value.trim() || null});
             });
             document.body.appendChild(dialog);
+            window.setDialogScrollLock?.(true);
             dialog.showModal();
             amountInput.focus();
             amountInput.select();
@@ -100,6 +107,9 @@
             return;
         }
         list.innerHTML = visible.map(order => {
+            const creator = order.attendant_uuid === currentAttendant
+                ? 'You'
+                : order.attendant_name;
             const next = order.stage === 'placed' ? 'paid' : order.stage === 'paid' ? 'shipped' : '';
             const action = next === 'paid' ? 'Record Payment' : next === 'shipped' ? 'Check Out Goods' : '';
             const lines = order.lines.map(line =>
@@ -115,11 +125,12 @@
             const paymentContext = paid
                 ? `${money(order.total)} order total${Math.abs(adjustment) >= .005 ? ` · ${adjustment < 0 ? 'Discount' : 'Tip'} ${money(Math.abs(adjustment))}` : ''}`
                 : '';
-            return `<article class="order-card" data-id="${order.uuid}">
+            return `<article class="order-card${next ? ' order-in-progress' : ''}" data-id="${order.uuid}">
                 <div class="order-card-head"><div><small>${order.uuid.slice(0, 8).toUpperCase()}</small><h3>${escapeHtml(order.customer_name)}</h3><p>${new Date(order.created_at).toLocaleString()}</p></div><span class="status-badge ${order.stage}">${order.stage}</span></div>
                 ${stageStrip}
                 <ul class="order-card-lines">${lines}</ul>
-                <div class="order-card-foot"><div><span>${paid ? 'Payment recorded' : 'Order total'}</span><strong>${money(paid ? recordedPayment : order.total)}</strong>${paymentContext ? `<small>${paymentContext}</small>` : ''}<small>Created by ${escapeHtml(order.attendant_name)}</small></div>${next ? `<button class="btn-primary stage-action ${next === 'shipped' ? 'elevated-action' : ''}" data-stage="${next}">${action}</button>` : ''}</div>
+                <div class="order-card-foot"><div><span>${paid ? 'Payment recorded' : 'Order total'}</span><strong>${money(paid ? recordedPayment : order.total)}</strong>${paymentContext ? `<small>${paymentContext}</small>` : ''}<small class="record-owner">Created by <strong>${escapeHtml(creator)}</strong></small></div>${next ? `<button class="btn-primary stage-action ${next === 'shipped' ? 'elevated-action' : ''}" data-stage="${next}">${action}</button>` : ''}</div>
+                <div class="order-receipt-bar"><a class="receipt-button" href="/orders/${order.uuid}/receipt" target="_blank" rel="noopener"><span class="receipt-button-icon"><i class="fas fa-receipt"></i></span><span class="receipt-button-copy"><strong>View receipt</strong><small>Print or save PDF</small></span><i class="fas fa-arrow-up-right-from-square receipt-button-arrow"></i></a></div>
             </article>`;
         }).join('');
     }

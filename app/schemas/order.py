@@ -42,15 +42,25 @@ class OrderLineRead(BaseModel):
     price_at_order: Decimal
     quantity: int
     total_cost: Decimal
+    item_description: str | None = None
+    item_properties: dict[str, Any] = Field(default_factory=dict)
 
 
 class OrderRead(BaseModel):
     uuid: UUID
     customer_uuid: UUID
     customer_name: str
+    customer_id_number: str | None = None
+    customer_business_name: str | None = None
+    customer_location: str | None = None
+    customer_properties: dict[str, Any] = Field(default_factory=dict)
     shop_uuid: UUID
+    shop_name: str
+    shop_location: str | None = None
+    shop_properties: dict[str, Any] = Field(default_factory=dict)
     attendant_uuid: UUID
     attendant_name: str
+    attendant_role: str
     stage: OrderStage
     status: str
     total: Decimal

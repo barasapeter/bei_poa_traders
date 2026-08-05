@@ -2,6 +2,7 @@ from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models.item import Item
 
@@ -11,7 +12,11 @@ class ItemRepository:
         self.session = session
 
     async def get(self, item_id: UUID, *, for_update: bool = False) -> Item | None:
-        statement = select(Item).where(Item.uuid == item_id)
+        statement = (
+            select(Item)
+            .where(Item.uuid == item_id)
+            .options(selectinload(Item.attendant))
+        )
         if for_update:
             statement = statement.with_for_update()
         result = await self.session.execute(statement)
@@ -20,8 +25,7 @@ class ItemRepository:
     async def create(self, item: Item) -> Item:
         self.session.add(item)
         await self.session.commit()
-        await self.session.refresh(item)
-        return item
+        return await self.get(item.uuid)  # type: ignore[return-value]
 
     async def get_by_shop_and_name(
         self, *, shop_id: UUID, name: str
@@ -36,14 +40,21 @@ class ItemRepository:
 
     async def list_by_shop(self, shop_id: UUID) -> list[Item]:
         result = await self.session.execute(
-            select(Item).where(Item.shop_uuid == shop_id).order_by(Item.name)
+            select(Item)
+            .where(Item.shop_uuid == shop_id)
+            .options(selectinload(Item.attendant))
+            .order_by(Item.name)
         )
         return list(result.scalars())
 
     async def list_by_shops(
         self, shop_ids: list[UUID], *, search: str | None = None
     ) -> list[Item]:
-        statement = select(Item).where(Item.shop_uuid.in_(shop_ids))
+        statement = (
+            select(Item)
+            .where(Item.shop_uuid.in_(shop_ids))
+            .options(selectinload(Item.attendant))
+        )
         if search:
             statement = statement.where(Item.name.ilike(f"%{search.strip()}%"))
         result = await self.session.execute(
@@ -53,8 +64,7 @@ class ItemRepository:
 
     async def update(self, item: Item) -> Item:
         await self.session.commit()
-        await self.session.refresh(item)
-        return item
+        return await self.get(item.uuid)  # type: ignore[return-value]
 
     async def delete(self, item: Item) -> None:
         await self.session.delete(item)

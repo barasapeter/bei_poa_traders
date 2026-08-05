@@ -6,6 +6,11 @@
     const logoutButton = document.getElementById('logoutBtn');
     const mobileLayout = window.matchMedia('(max-width: 960px)');
 
+    window.setDialogScrollLock = function (locked) {
+        document.documentElement.classList.toggle('dialog-open', locked);
+        document.body.classList.toggle('dialog-open', locked);
+    };
+
     function setDrawer(open) {
         if (!sidebar) return;
         const shouldOpen = mobileLayout.matches && open;
@@ -67,7 +72,11 @@
         requirePassword = false
     }) {
         return new Promise(resolve => {
-            document.querySelector('.action-dialog')?.remove();
+            const previousDialog = document.querySelector('.action-dialog');
+            if (previousDialog) {
+                previousDialog.remove();
+                window.setDialogScrollLock(false);
+            }
             const dialog = document.createElement('dialog');
             dialog.className = `action-dialog ${tone}`;
             dialog.innerHTML = `
@@ -109,6 +118,7 @@
                 settled = true;
                 dialog.close();
                 dialog.remove();
+                window.setDialogScrollLock(false);
                 resolve(result);
             }
             cancelButton.addEventListener('click', () => finish(false));
@@ -160,6 +170,7 @@
                 finish(true);
             });
             document.body.appendChild(dialog);
+            window.setDialogScrollLock(true);
             dialog.showModal();
             setTimeout(() => {
                 (requirePassword

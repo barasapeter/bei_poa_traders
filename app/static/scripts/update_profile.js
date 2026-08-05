@@ -43,6 +43,12 @@
     const idImageViewModal = document.getElementById('idImageViewModal');
     const idImageModalImg = document.getElementById('idImageModalImg');
     const idImageModalClose = document.getElementById('idImageModalClose');
+
+    function syncModalScrollLock() {
+        const open = Boolean(document.querySelector('.modal-overlay.active'));
+        document.documentElement.classList.toggle('dialog-open', open);
+        document.body.classList.toggle('dialog-open', open);
+    }
     const idUploadArea = document.getElementById('idUploadArea');
 
     let cropper = null;
@@ -68,17 +74,20 @@
         currentIdImage.addEventListener('click', function() {
             idImageModalImg.src = window.ID_IMAGE_URL;
             idImageViewModal.classList.add('active');
+            syncModalScrollLock();
         });
     }
 
     // ID Image modal close
     idImageModalClose.addEventListener('click', function() {
         idImageViewModal.classList.remove('active');
+        syncModalScrollLock();
     });
 
     idImageViewModal.addEventListener('click', function(e) {
         if (e.target === this) {
             idImageViewModal.classList.remove('active');
+            syncModalScrollLock();
         }
     });
 
@@ -152,6 +161,7 @@
     // Avatar modal
     editAvatarBtn.addEventListener('click', function() {
         avatarModal.classList.add('active');
+        syncModalScrollLock();
     });
 
     modalClose.addEventListener('click', function() {
@@ -166,6 +176,7 @@
 
     function closeModal() {
         avatarModal.classList.remove('active');
+        syncModalScrollLock();
         if (cropper) {
             cropper.destroy();
             cropper = null;
