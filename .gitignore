@@ -203,6 +203,10 @@ cython_debug/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
 
+# User-uploaded images
+app/static/images/avatars/
+app/static/images/id_images/
+
 # Ruff stuff:
 .ruff_cache/
 
