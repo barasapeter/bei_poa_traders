@@ -9,6 +9,8 @@
     let loading = null;
     let activeIndex = -1;
     let debounce;
+    let suppressOutsideClick = false;
+    const mobileSearch = window.matchMedia('(max-width: 680px)');
 
     const sources = [
         {type: 'Orders', url: '/api/v1/orders?limit=100', href: '/orders', icon: 'receipt-text',
@@ -35,7 +37,28 @@
     function setOpen(open) {
         panel.hidden = !open;
         input.setAttribute('aria-expanded', String(open));
+        root.classList.toggle('is-open', open);
+        document.body.classList.toggle('search-open', open);
+        syncMobilePanel(open);
+        if (open) requestAnimationFrame(positionMobilePanel);
         if (!open) activeIndex = -1;
+    }
+    function syncMobilePanel(open) {
+        const portalled = open && mobileSearch.matches;
+        if (portalled && panel.parentElement !== document.body) {
+            document.body.appendChild(panel);
+            panel.classList.add('mobile-search-panel');
+        } else if (!portalled && panel.parentElement !== root) {
+            root.appendChild(panel);
+            panel.classList.remove('mobile-search-panel');
+        }
+    }
+    function positionMobilePanel() {
+        if (!mobileSearch.matches || panel.hidden) return;
+        const bounds = root.getBoundingClientRect();
+        panel.style.setProperty('--mobile-search-top', `${Math.round(bounds.bottom + 6)}px`);
+        panel.style.setProperty('--mobile-search-left', `${Math.round(bounds.left)}px`);
+        panel.style.setProperty('--mobile-search-width', `${Math.round(bounds.width)}px`);
     }
     function state(message, spinner = false) {
         panel.innerHTML = `<div class="search-state">${spinner ? '<span class="ui-spinner"></span>' : ''}<span>${escapeHtml(message)}</span></div>`;
@@ -128,7 +151,34 @@
             input.focus();
         }
     });
+    document.addEventListener('pointerdown', event => {
+        if (!root.classList.contains('is-open')) return;
+        if (root.contains(event.target) || panel.contains(event.target)) return;
+        suppressOutsideClick = true;
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+    }, true);
     document.addEventListener('click', event => {
-        if (!root.contains(event.target)) setOpen(false);
-    });
+        if (suppressOutsideClick) {
+            suppressOutsideClick = false;
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+        }
+        if (!root.contains(event.target) && !panel.contains(event.target)) setOpen(false);
+    }, true);
+    function lockBackgroundScroll(event) {
+        if (document.body.classList.contains('search-open') && !panel.contains(event.target)) event.preventDefault();
+    }
+    document.addEventListener('wheel', lockBackgroundScroll, {passive: false});
+    document.addEventListener('touchmove', lockBackgroundScroll, {passive: false});
+    function handleViewportChange() {
+        const open = root.classList.contains('is-open');
+        syncMobilePanel(open);
+        positionMobilePanel();
+    }
+    window.addEventListener('resize', handleViewportChange);
+    window.visualViewport?.addEventListener('resize', handleViewportChange);
+    window.addEventListener('pagehide', () => document.body.classList.remove('search-open'));
 })();

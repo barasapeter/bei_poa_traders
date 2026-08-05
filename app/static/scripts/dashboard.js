@@ -180,6 +180,14 @@
         element.addEventListener('click', function () {
             if (this.dataset.href) window.location.href = this.dataset.href;
         });
+        if (element.getAttribute('role') === 'link') {
+            element.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    if (this.dataset.href) window.location.href = this.dataset.href;
+                }
+            });
+        }
     });
     logoutButton?.addEventListener('click', () => {
         window.location.href = '/logout';

@@ -10,114 +10,96 @@
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="/static/scripts/lucide_icons.js" defer></script>
 </head>
-<body>
+<body class="dashboard-page">
 <div class="page-wrapper">
     {% include "_app_sidebar.html" %}
     <main class="main" id="main">
         <header class="top-bar dashboard-top-bar">
             <div class="top-bar-left">
-                <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation"></button>
-                <h1><i class="fas fa-home"></i> Dashboard</h1>
+                <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-expanded="false"></button>
+                <div class="page-heading">
+                    <h1>Dashboard</h1>
+                    <div class="workspace-context">
+                        {% if shops %}
+                        <span><i class="fas fa-shop" aria-hidden="true"></i>{% if shops|length == 1 %}{{ shops[0].name }}{% else %}{{ shops|length }} shops{% endif %}</span>
+                        {% else %}
+                        <span class="context-status warning"><i class="fas fa-triangle-exclamation"></i>Create a shop to begin</span>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
             <div class="global-search" id="globalSearch" data-role="{{ role }}">
                 <div class="global-search-control">
                     <i class="fas fa-search"></i>
-                    <input id="globalSearchInput" type="search" placeholder="Search orders, customers, products…" autocomplete="off" aria-label="Search everything" aria-controls="globalSearchPanel" aria-expanded="false" />
+                    <input id="globalSearchInput" type="search" placeholder="Search records…" autocomplete="off" aria-label="Search orders, customers, and products" aria-controls="globalSearchPanel" aria-expanded="false" />
                     <kbd>/</kbd>
                 </div>
-                <div class="global-search-panel" id="globalSearchPanel" hidden>
-                    <div class="search-state">Type at least 2 characters to search.</div>
-                </div>
+                <div class="global-search-panel" id="globalSearchPanel" hidden><div class="search-state">Type at least 2 characters to search.</div></div>
             </div>
             <div class="top-bar-actions">
-                {% if avatar_image_url %}
-                <img onclick="window.location.href='/update/profile'" src="{{ avatar_image_url }}" alt="Avatar" class="avatar-img" />
-                {% else %}
-                <button class="icon-btn" data-href="/update/profile" aria-label="Profile"><i class="fas fa-user"></i></button>
-                {% endif %}
+                {% if avatar_image_url %}<img onclick="window.location.href='/update/profile'" src="{{ avatar_image_url }}" alt="Open profile" class="avatar-img" />
+                {% else %}<button class="icon-btn" data-href="/update/profile" aria-label="Open profile"><i class="fas fa-user"></i></button>{% endif %}
             </div>
         </header>
 
-        <section class="kpi-grid">
-            <div class="kpi-card"><div class="label"><i class="fas fa-box"></i> Total Products</div><div class="value">{{ total_products }}</div><div class="trend"><i class="fas fa-store"></i> {{ shops|length }} shop{% if shops|length != 1 %}s{% endif %}</div></div>
-            <div class="kpi-card"><div class="label"><i class="fas fa-users"></i> Customers</div><div class="value">{{ total_customers }}</div><div class="trend"><i class="fas fa-database"></i> Recorded customers</div></div>
-            <div class="kpi-card"><div class="label"><i class="fas fa-shopping-cart"></i> Orders</div><div class="value">{{ total_orders }}</div><div class="trend"><i class="fas fa-receipt"></i> All orders</div></div>
-            <div class="kpi-card"><div class="label"><i class="fas fa-coins"></i> Paid Revenue</div><div class="value">KES {{ "{:,.2f}".format(revenue) }}</div><div class="trend"><i class="fas fa-check-circle"></i> Paid and shipped</div></div>
-            {% if role == 'admin' %}
-            <div class="kpi-card"><div class="label"><i class="fas fa-user-shield"></i> Cashiers</div><div class="value">{{ total_cashiers }}</div><div class="trend"><i class="fas fa-user-check"></i> Assigned cashiers</div></div>
-            {% endif %}
+        <section class="overview-section" aria-labelledby="overviewTitle">
+            <div class="section-heading"><div><span class="eyebrow">Business overview</span><h2 id="overviewTitle">At a glance</h2></div><span class="reporting-label">All time</span></div>
+            <article class="revenue-hero">
+                <div class="metric-icon"><i class="fas fa-wallet"></i></div>
+                <div class="revenue-copy"><span class="metric-label">Paid revenue</span><strong>KES {{ "{:,.0f}".format(revenue) }}</strong><span class="metric-support"><i class="fas fa-circle-check"></i>Paid and shipped orders</span></div>
+                <div class="revenue-mark" aria-hidden="true"><i class="fas fa-chart-line"></i></div>
+            </article>
+            <div class="secondary-kpis">
+                <article class="metric-card orders"><div class="metric-icon"><i class="fas fa-receipt"></i></div><div><span class="metric-label">Orders</span><strong>{{ total_orders }}</strong><span class="metric-support">All recorded orders</span></div></article>
+                <article class="metric-card customers"><div class="metric-icon"><i class="fas fa-users"></i></div><div><span class="metric-label">Customers</span><strong>{{ total_customers }}</strong><span class="metric-support">Customer records</span></div></article>
+                <article class="metric-card products"><div class="metric-icon"><i class="fas fa-box"></i></div><div><span class="metric-label">Products</span><strong>{{ total_products }}</strong><span class="metric-support">Across {{ shops|length }} shop{% if shops|length != 1 %}s{% endif %}</span></div></article>
+                <article class="metric-card cashiers"><div class="metric-icon"><i class="fas fa-user-group"></i></div><div><span class="metric-label">Cashiers</span><strong>{% if role == 'admin' %}{{ total_cashiers }}{% else %}—{% endif %}</strong><span class="metric-support">{% if role == 'admin' %}Assigned team members{% else %}Admin managed{% endif %}</span></div></article>
+            </div>
         </section>
 
-        <div class="action-bar">
-            <div>
-                {% if shops %}<span class="status-badge"><i class="fas fa-circle-check"></i> Online</span>
-                {% else %}<span class="status-badge pending"><i class="fas fa-triangle-exclamation"></i> Create a shop to begin</span>{% endif %}
+        <section class="quick-actions-section" aria-labelledby="quickActionsTitle">
+            <div class="section-heading compact"><div><span class="eyebrow">Shortcuts</span><h2 id="quickActionsTitle">Quick actions</h2></div></div>
+            <div class="dashboard-command-bar">
+                <button class="command-button command-button-primary" data-href="/orders/create"><i class="fas fa-plus" aria-hidden="true"></i><span>New order</span></button>
+                <button class="command-button command-button-secondary" data-href="/customers"><i class="fas fa-users" aria-hidden="true"></i><span>Customers</span></button>
             </div>
-            <div class="dashboard-actions">
-                <button class="btn-secondary" data-href="/customers"><i class="fas fa-user-plus"></i> Customers</button>
-                <button class="btn-primary" data-href="/orders"><i class="fas fa-truck"></i> Orders</button>
-            </div>
-        </div>
+        </section>
 
-        <section class="dashboard-grid">
-            <div class="card recent-orders">
-                <div class="card-header"><h3><i class="fas fa-clock"></i> Recent Orders</h3></div>
-                <div class="order-list">
-                    {% for order in recent_orders %}
-                    <div class="order-item">
-                        <div class="order-info">
-                            <span class="order-id">{{ order.uuid|string|truncate(8, True, '')|upper }}</span>
-                            <span class="order-customer">{{ order.customer_name }}</span>
-                            <span class="order-product">{{ order.created_at.strftime("%d %b %Y, %H:%M") }}</span>
-                            <span class="order-attendant">Created by {{ order.attendant_name }}</span>
+        <section class="dashboard-content">
+            <div class="content-primary">
+                <section class="dashboard-panel recent-orders" aria-labelledby="recentOrdersTitle">
+                    <div class="panel-header"><div><span class="eyebrow">Activity</span><h2 id="recentOrdersTitle">Recent orders</h2></div><a href="/orders" class="view-all">View all <i class="fas fa-arrow-right"></i></a></div>
+                    <div class="order-list">
+                        {% for order in recent_orders %}
+                        <div class="order-row" data-href="/orders" tabindex="0" role="link" aria-label="View order for {{ order.customer_name }}">
+                            <div class="order-avatar" aria-hidden="true">{{ order.customer_name[:1]|upper }}</div>
+                            <div class="order-main"><strong>{{ order.customer_name }}</strong><span>{{ order.created_at.strftime("%d %b %Y · %H:%M") }}</span><small>By {{ order.attendant_name }} · #{{ order.uuid|string|truncate(8, True, '')|upper }}</small></div>
+                            <div class="order-summary"><strong>KES {{ "{:,.0f}".format(order.total) }}</strong><span class="order-status {{ order.stage.value }}"><i class="fas {% if order.stage.value == 'shipped' %}fa-truck-fast{% elif order.stage.value == 'paid' %}fa-circle-check{% elif order.stage.value == 'cancelled' %}fa-circle-xmark{% else %}fa-clock{% endif %}" aria-hidden="true"></i>{{ order.stage.value|capitalize }}</span></div>
                         </div>
-                        <div class="order-meta"><span class="order-amount">KES {{ "{:,.2f}".format(order.total) }}</span><span class="status-badge {{ order.stage.value }}">{{ order.stage.value|capitalize }}</span></div>
+                        {% else %}<div class="empty-state"><span class="empty-icon"><i class="fas fa-receipt"></i></span><div><strong>No orders yet</strong><p>Completed sales will appear here.</p></div></div>{% endfor %}
                     </div>
-                    {% else %}
-                    <div class="empty-dashboard"><i class="fas fa-receipt"></i><p>No orders recorded yet.</p></div>
-                    {% endfor %}
-                </div>
+                </section>
             </div>
 
-            <div class="card quick-actions">
-                <div class="card-header"><h3><i class="fas fa-bolt"></i> Available Actions</h3></div>
-                <div class="quick-actions-grid">
-                    <button class="quick-action-btn" data-href="/orders/create"><i class="fas fa-receipt"></i><span>Create Order</span></button>
-                    <button class="quick-action-btn" data-href="/products/create"><i class="fas fa-box"></i><span>New Product</span></button>
-                    <button class="quick-action-btn" data-href="/customers/create"><i class="fas fa-user-plus"></i><span>New Customer</span></button>
-                    <button class="quick-action-btn" data-href="/customers"><i class="fas fa-users"></i><span>Customers</span></button>
-                    {% if role == 'admin' %}
-                    <button class="quick-action-btn" data-href="/cashiers"><i class="fas fa-user-shield"></i><span>Cashiers</span></button>
-                    <button class="quick-action-btn" data-href="/shops"><i class="fas fa-store"></i><span>Shops</span></button>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="card low-stock">
-                <div class="card-header"><h3><i class="fas fa-exclamation-triangle"></i> Low Stock Alert</h3></div>
-                <div class="stock-list">
-                    {% for item in low_stock_items %}
-                    <div class="stock-item">
-                        <div class="stock-info"><span class="stock-product">{{ item.name }}</span><span class="stock-sku">{{ item.description or item.unit }}</span></div>
-                        <div class="stock-meta"><span class="stock-qty">{{ item.stock }} {{ item.unit }}</span><span class="status-badge {% if item.stock <= 5 %}critical{% else %}low{% endif %}">{% if item.stock <= 5 %}Critical{% else %}Low Stock{% endif %}</span></div>
+            <aside class="content-secondary">
+                <section class="dashboard-panel stock-panel" aria-labelledby="stockTitle">
+                    <div class="panel-header"><div><span class="eyebrow">Inventory</span><h2 id="stockTitle">Low stock</h2></div><a href="/products" class="view-all">View inventory</a></div>
+                    <div class="stock-list">
+                        {% for item in low_stock_items %}
+                        <div class="stock-row"><div class="stock-icon"><i class="fas fa-box"></i></div><div class="stock-copy"><strong>{{ item.name }}</strong><span>{{ item.description or item.unit }}</span></div><div class="stock-count"><strong>{{ item.stock }}</strong><span>{{ item.unit }} left</span></div></div>
+                        {% else %}<div class="stock-ok"><span class="empty-icon"><i class="fas fa-circle-check"></i></span><div><strong>Stock levels look good</strong><p>No products are currently low in stock.</p></div></div>{% endfor %}
                     </div>
-                    {% else %}
-                    <div class="empty-dashboard"><i class="fas fa-box-open"></i><p>No low-stock products.</p></div>
-                    {% endfor %}
-                </div>
-            </div>
+                </section>
 
-            {% if role == 'admin' %}
-            <div class="card admin-section">
-                <div class="card-header"><h3><i class="fas fa-user-shield"></i> Administration</h3></div>
-                <div class="admin-grid">
-                    <div class="admin-card"><i class="fas fa-users"></i><div><h4>Cashier Management</h4><p>Add and manage attendants</p><a href="/cashiers" class="admin-link">Manage <i class="fas fa-arrow-right"></i></a></div></div>
-                    <div class="admin-card"><i class="fas fa-store"></i><div><h4>Shop Management</h4><p>Create and configure locations</p><a href="/shops" class="admin-link">Manage <i class="fas fa-arrow-right"></i></a></div></div>
-                </div>
-            </div>
-            {% endif %}
+                {% if role == 'admin' %}
+                <section class="dashboard-panel admin-panel" aria-labelledby="adminTitle">
+                    <div class="panel-header"><div><span class="eyebrow">Settings</span><h2 id="adminTitle">Administration</h2></div></div>
+                    <a href="/cashiers" class="admin-row"><span class="admin-icon"><i class="fas fa-user-group"></i></span><span><strong>Cashier management</strong><small>Manage attendants</small></span><i class="fas fa-chevron-right"></i></a>
+                    <a href="/shops" class="admin-row"><span class="admin-icon"><i class="fas fa-shop"></i></span><span><strong>Shop management</strong><small>Configure locations</small></span><i class="fas fa-chevron-right"></i></a>
+                </section>
+                {% endif %}
+            </aside>
         </section>
-        <div class="footer-note"><i class="fas fa-database"></i> Live data from your assigned shops</div>
     </main>
 </div>
 <script src="/static/scripts/dashboard.js"></script>
