@@ -38,6 +38,7 @@
         });
     }
     if (list) {
+        window.focusRequestedRecord?.(list);
         list.addEventListener('click', async function (event) {
             const button = event.target.closest('.shop-delete');
             if (!button) return;

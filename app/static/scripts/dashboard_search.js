@@ -13,18 +13,18 @@
     const mobileSearch = window.matchMedia('(max-width: 680px)');
 
     const sources = [
-        {type: 'Orders', url: '/api/v1/orders?limit=100', href: '/orders', icon: 'receipt-text',
+        {type: 'Orders', url: '/api/v1/orders?limit=100', href: item => `/orders?focus=${encodeURIComponent(item.uuid)}`, icon: 'receipt-text',
             map: item => ({title: item.customer_name, detail: `${item.uuid.slice(0, 8).toUpperCase()} · ${item.stage} · KES ${Number(item.total).toLocaleString('en-KE')}`, terms: `${item.customer_name} ${item.uuid} ${item.attendant_name} ${item.stage} ${item.lines?.map(line => line.item_name).join(' ')}`})},
-        {type: 'Customers', url: '/api/v1/customers?limit=100', href: '/customers', icon: 'contact-round',
+        {type: 'Customers', url: '/api/v1/customers?limit=100', href: item => `/customers?focus=${encodeURIComponent(item.uuid)}`, icon: 'contact-round',
             map: item => ({title: item.name, detail: [item.business_name, item.id_number, item.location].filter(Boolean).join(' · ') || 'Customer', terms: `${item.name} ${item.business_name || ''} ${item.id_number || ''} ${item.location || ''} ${item.phone || ''}`})},
-        {type: 'Products', url: '/api/v1/items?limit=100', href: '/products', icon: 'package',
+        {type: 'Products', url: '/api/v1/items?limit=100', href: item => `/products?focus=${encodeURIComponent(item.uuid)}`, icon: 'package',
             map: item => ({title: item.name, detail: `${item.stock} ${item.unit} · KES ${Number(item.price).toLocaleString('en-KE')}`, terms: `${item.name} ${item.description || ''} ${item.unit} ${item.stock}`})},
-        {type: 'Shops', url: '/api/v1/shops?limit=100', href: '/shops', icon: 'store',
+        {type: 'Shops', url: '/api/v1/shops?limit=100', href: item => `/shops?focus=${encodeURIComponent(item.uuid)}`, icon: 'store',
             map: item => ({title: item.name, detail: item.location || 'Shop', terms: `${item.name} ${item.location || ''}`})}
     ];
     if (isAdmin) {
         sources.push({
-            type: 'Cashiers', url: '/api/v1/cashiers?limit=100', href: '/cashiers', icon: 'users-round',
+            type: 'Cashiers', url: '/api/v1/cashiers?limit=100', href: item => `/cashiers?focus=${encodeURIComponent(item.uuid)}`, icon: 'users-round',
             map: item => ({title: item.name, detail: `${item.status || item.properties?.account || 'cashier'} · ID ${item.id_number}`, terms: `${item.name} ${item.id_number} ${item.status || ''} ${item.properties?.account || ''}`})
         });
     }
@@ -72,7 +72,7 @@
                 const response = await fetch(source.url);
                 if (!response.ok) return [];
                 const rows = await response.json();
-                return rows.map(row => ({...source.map(row), type: source.type, href: source.href, icon: source.icon}));
+                return rows.map(row => ({...source.map(row), type: source.type, href: source.href(row), icon: source.icon}));
             } catch (_) {
                 return [];
             }
@@ -98,7 +98,7 @@
             <section class="global-result-group">
                 <span class="global-result-label">${escapeHtml(type)}</span>
                 ${entries.slice(0, 5).map(entry => `
-                    <a class="global-result" href="${entry.href}">
+                    <a class="global-result" href="${escapeHtml(entry.href)}">
                         <span class="global-result-icon"><i data-lucide="${entry.icon}"></i></span>
                         <span class="global-result-copy"><strong>${escapeHtml(entry.title)}</strong><small>${escapeHtml(entry.detail)}</small></span>
                         <small>Open</small>

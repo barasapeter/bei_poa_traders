@@ -3,12 +3,13 @@
     const filters = document.querySelectorAll('.cashier-filter');
     const pager = document.getElementById('cashiersPager');
     let cashiers = [];
-    let selectedStatus = 'active';
+    let selectedStatus = window.requestedRecordId ? '' : 'active';
     const pageSize = 20;
     let offset = 0;
     let loading = false;
     let hasMore = true;
     let requestId = 0;
+    let focusResolved = !window.requestedRecordId;
     function escapeHtml(value) {
         const node = document.createElement('span');
         node.textContent = value ?? '';
@@ -119,6 +120,7 @@
             offset += page.length;
             hasMore = page.length === pageSize;
             render();
+            if (!focusResolved) focusResolved = window.focusRequestedRecord?.(grid) === true;
             pagerState(hasMore ? '' : 'end');
         } catch (_) {
             hasMore = false;
@@ -127,7 +129,7 @@
         } finally {
             if (activeRequest === requestId) {
                 loading = false;
-                if (hasMore && pager?.getBoundingClientRect().top < window.innerHeight + 240) setTimeout(() => load(false), 0);
+                if (hasMore && (!focusResolved || pager?.getBoundingClientRect().top < window.innerHeight + 240)) setTimeout(() => load(false), 0);
             }
         }
     }
@@ -247,6 +249,9 @@
         if (entries[0]?.isIntersecting) load(false);
     }, {rootMargin: '240px 0px'});
     if (pager) observer.observe(pager);
+    if (window.requestedRecordId) {
+        filters.forEach(filter => filter.classList.toggle('active', filter.dataset.status === ''));
+    }
     updateSummary();
     load(true);
 })();

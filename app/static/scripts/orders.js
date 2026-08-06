@@ -10,6 +10,7 @@
     let loading = false;
     let hasMore = true;
     let requestId = 0;
+    let focusResolved = !window.requestedRecordId;
 
     function money(value) {
         return `KES ${Number(value).toLocaleString('en-KE', {minimumFractionDigits: 2})}`;
@@ -169,6 +170,7 @@
             offset += page.length;
             hasMore = page.length === pageSize;
             render();
+            if (!focusResolved) focusResolved = window.focusRequestedRecord?.(list) === true;
             pagerState(hasMore ? '' : 'end');
         } catch (_) {
             hasMore = false;
@@ -177,7 +179,7 @@
         } finally {
             if (activeRequest === requestId) {
                 loading = false;
-                if (hasMore && pager?.getBoundingClientRect().top < window.innerHeight + 240) setTimeout(() => load(false), 0);
+                if (hasMore && (!focusResolved || pager?.getBoundingClientRect().top < window.innerHeight + 240)) setTimeout(() => load(false), 0);
             }
         }
     }

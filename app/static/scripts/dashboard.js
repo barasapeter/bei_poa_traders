@@ -5,6 +5,24 @@
     const overlay = document.getElementById('sidebarOverlay');
     const logoutButton = document.getElementById('logoutBtn');
     const mobileLayout = window.matchMedia('(max-width: 960px)');
+    const requestedRecordId = new URLSearchParams(window.location.search).get('focus');
+
+    window.requestedRecordId = requestedRecordId;
+    window.focusRequestedRecord = function (scope = document) {
+        if (!requestedRecordId || !scope) return false;
+        const record = Array.from(scope.querySelectorAll('[data-id]'))
+            .find(element => element.dataset.id === requestedRecordId);
+        if (!record) return false;
+        if (record.dataset.focusApplied !== 'true') {
+            record.dataset.focusApplied = 'true';
+            record.classList.add('record-focus-highlight');
+            requestAnimationFrame(() => record.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                block: 'center'
+            }));
+        }
+        return true;
+    };
 
     window.setDialogScrollLock = function (locked) {
         document.documentElement.classList.toggle('dialog-open', locked);

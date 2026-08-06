@@ -9,6 +9,7 @@
     let loading = false;
     let hasMore = true;
     let requestId = 0;
+    let focusResolved = !window.requestedRecordId;
 
     function escapeHtml(value) {
         const node = document.createElement('span');
@@ -74,6 +75,7 @@
             const customers = await response.json();
             if (activeRequest !== requestId) return;
             render(customers, offset > 0);
+            if (!focusResolved) focusResolved = window.focusRequestedRecord?.(list) === true;
             offset += customers.length;
             hasMore = customers.length === pageSize;
             pagerState(hasMore ? '' : 'end');
@@ -84,7 +86,7 @@
         } finally {
             if (activeRequest === requestId) {
                 loading = false;
-                if (hasMore && pager?.getBoundingClientRect().top < window.innerHeight + 240) setTimeout(() => loadCustomers(false), 0);
+                if (hasMore && (!focusResolved || pager?.getBoundingClientRect().top < window.innerHeight + 240)) setTimeout(() => loadCustomers(false), 0);
             }
             list.removeAttribute('aria-busy');
         }

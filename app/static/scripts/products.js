@@ -8,6 +8,7 @@
     let loading = false;
     let hasMore = true;
     let requestId = 0;
+    let focusResolved = !window.requestedRecordId;
     let timer;
     function escapeHtml(value) {
         const node = document.createElement('span');
@@ -66,6 +67,7 @@
             const items = await response.json();
             if (activeRequest !== requestId) return;
             render(items, offset > 0);
+            if (!focusResolved) focusResolved = window.focusRequestedRecord?.(grid) === true;
             offset += items.length;
             hasMore = items.length === pageSize;
             pagerState(hasMore ? '' : 'end');
@@ -76,7 +78,7 @@
         } finally {
             if (activeRequest === requestId) {
                 loading = false;
-                if (hasMore && pager?.getBoundingClientRect().top < window.innerHeight + 240) setTimeout(() => load(false), 0);
+                if (hasMore && (!focusResolved || pager?.getBoundingClientRect().top < window.innerHeight + 240)) setTimeout(() => load(false), 0);
             }
         }
     }

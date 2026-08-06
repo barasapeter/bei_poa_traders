@@ -1181,6 +1181,28 @@ input:not([type="hidden"]):not([type="file"]), textarea { font-size: 14px; }
     .kpi-grid.has-admin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kpi-grid.has-admin .kpi-card:last-child { grid-column: 1 / -1; width: 100%; }
 }
+
+/* A deep-linked record remains easy to spot after its list has loaded. */
+body .record-focus-highlight {
+    border: 2px solid #315bea !important;
+    box-shadow: 0 0 0 3px rgba(49, 91, 234, .18), 0 16px 36px rgba(25, 42, 89, .14) !important;
+    animation: record-focus-flash 1.15s ease-out 2;
+}
+@keyframes record-focus-flash {
+    0%, 100% {
+        border-color: #315bea;
+        background-color: inherit;
+        box-shadow: 0 0 0 3px rgba(49, 91, 234, .18), 0 16px 36px rgba(25, 42, 89, .14);
+    }
+    45% {
+        border-color: #173fbf;
+        background-color: rgba(226, 233, 255, .92);
+        box-shadow: 0 0 0 8px rgba(49, 91, 234, .27), 0 18px 42px rgba(25, 42, 89, .2);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    body .record-focus-highlight { animation: none; }
+}
 .card-header h3 { font-size: 15px; }
 .order-customer, .stock-product, .cashier-name h3, .shop-details h3 { font-size: 14px; }
 .order-product, .stock-sku, .cashier-info p, .shop-details p, .shop-details small { font-size: 12px; }
