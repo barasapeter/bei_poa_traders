@@ -31,7 +31,7 @@
             return;
         }
         submit.disabled = true;
-        submit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+        submit.innerHTML = '<span class="ui-spinner"></span><span>Saving…</span>';
         try {
             const response = await fetch('/api/v1/customers', {
                 method: 'POST',

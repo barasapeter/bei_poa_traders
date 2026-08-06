@@ -1353,3 +1353,62 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .dashboard-page *, .dashboard-page *::before, .dashboard-page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Dashboard visual system — aligned with customer, product, and cashier records */
+.dashboard-page .page-heading h1 { margin: 0; }
+.dashboard-page .section-heading { align-items: center; }
+.dashboard-page .reporting-label { color: #687386; background: #f8f9fb; border-color: #e1e5eb; }
+.dashboard-page .revenue-hero { min-height: 144px; border-color: #cbd7fb; border-radius: 16px; background: linear-gradient(125deg, #edf2ff 0%, #f8faff 72%); box-shadow: 0 8px 24px rgba(49,91,234,.06); }
+.dashboard-page .revenue-hero::before { width: 4px; background: var(--ui-primary, #315bea); }
+.dashboard-page .secondary-kpis { gap: .7rem; }
+.dashboard-page .metric-card { min-height: 112px; align-items: center; padding: .9rem; border-color: var(--ui-line, #e5e8ee); border-radius: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.025), 0 4px 14px rgba(16,24,40,.025); transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.dashboard-page .metric-card:hover { border-color: #d1d7e1; box-shadow: 0 8px 22px rgba(16,24,40,.06); transform: translateY(-1px); }
+.dashboard-page .metric-card .metric-icon { width: 38px; height: 38px; border-radius: 10px; }
+.dashboard-page .metric-card strong { font-size: 1.55rem; }
+
+.dashboard-page .dashboard-command-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.dashboard-page .command-button { width: 100%; min-height: 74px; display: grid; grid-template-columns: 38px minmax(0,1fr) auto; justify-content: stretch; gap: .7rem; padding: .75rem; border-radius: 13px; text-align: left; box-shadow: 0 1px 2px rgba(16,24,40,.03); }
+.dashboard-page .command-button-primary { min-width: 0; color: #27364e; background: white; border: 1px solid #cbd4e1; }
+.dashboard-page .command-button-primary:hover { color: #27364e; background: #f8faff; border-color: #9fb3ee; box-shadow: 0 7px 20px rgba(16,24,40,.06); }
+.dashboard-page .command-button-secondary { min-width: 0; }
+.dashboard-page .command-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; color: white; background: var(--ui-primary, #315bea); }
+.dashboard-page .command-button-secondary .command-icon { color: #087f89; background: #e6f6f6; }
+.dashboard-page .command-button-secondary .command-icon.products { color: #a76508; background: #fff3dc; }
+.dashboard-page .command-icon svg { width: 16px; height: 16px; }
+.dashboard-page .command-copy { min-width: 0; display: grid; gap: .18rem; }
+.dashboard-page .command-copy strong { color: var(--ui-ink, #151922); font-size: .73rem; font-weight: 710; }
+.dashboard-page .command-copy small { overflow: hidden; color: var(--ui-muted, #788397); font-size: .61rem; font-weight: 540; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-page .command-arrow { width: 14px; height: 14px; color: #9aa3b1; }
+
+.dashboard-page .dashboard-panel { border-color: var(--ui-line, #e5e8ee); border-radius: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.025), 0 5px 18px rgba(16,24,40,.03); }
+.dashboard-page .panel-header { min-height: 66px; }
+.dashboard-page .order-list, .dashboard-page .stock-list { display: grid; gap: .55rem; padding: .7rem; background: #fafbfc; }
+.dashboard-page .order-row { min-height: 72px; padding: .72rem .8rem; border: 1px solid #e8ebf0; border-radius: 11px; background: white; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.dashboard-page .order-row:last-child { border-bottom: 1px solid #e8ebf0; }
+.dashboard-page .order-row:hover { background: white; border-color: #d2d9e3; box-shadow: 0 5px 15px rgba(16,24,40,.05); transform: translateY(-1px); }
+.dashboard-page .order-avatar { width: 36px; height: 36px; border-radius: 10px; }
+.dashboard-page .stock-row { min-height: 62px; padding: .62rem .7rem; border: 1px solid #e8ebf0; border-radius: 11px; background: white; }
+.dashboard-page .stock-row:last-child { border-bottom: 1px solid #e8ebf0; }
+.dashboard-page .stock-icon { width: 34px; height: 34px; border-radius: 9px; }
+.dashboard-page .stock-count { padding: .3rem .48rem; border-radius: 8px; background: #fff6e8; }
+.dashboard-page .stock-ok, .dashboard-page .empty-state { border-radius: 11px; background: white; }
+.dashboard-page .admin-panel { padding-bottom: .6rem; }
+.dashboard-page .admin-panel .panel-header { margin-bottom: .05rem; }
+.dashboard-page .admin-row { min-height: 62px; margin: .55rem .65rem 0; padding: .62rem .7rem; border: 1px solid #e8ebf0; border-radius: 11px; background: #fafbfc; }
+.dashboard-page .admin-row:last-child { border-bottom: 1px solid #e8ebf0; }
+.dashboard-page .admin-row:hover { background: white; border-color: #d2d9e3; box-shadow: 0 4px 12px rgba(16,24,40,.045); }
+.dashboard-page .admin-icon { width: 34px; height: 34px; border-radius: 9px; }
+
+@media (max-width: 760px) {
+    .dashboard-page .dashboard-command-bar { grid-template-columns: 1fr 1fr; }
+    .dashboard-page .dashboard-command-bar .command-button:first-child { grid-column: 1 / -1; }
+    .dashboard-page .secondary-kpis { gap: .6rem; }
+    .dashboard-page .metric-card { min-height: 106px; }
+}
+@media (max-width: 430px) {
+    .dashboard-page .command-button { min-height: 68px; grid-template-columns: 34px minmax(0,1fr); }
+    .dashboard-page .command-icon { width: 34px; height: 34px; }
+    .dashboard-page .command-arrow { display: none; }
+    .dashboard-page .order-list, .dashboard-page .stock-list { padding: .55rem; }
+    .dashboard-page .order-row { padding: .65rem; }
+}

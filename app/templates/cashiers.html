@@ -30,7 +30,8 @@
             <button class="cashier-filter" data-status="inactive">Awaiting Activation</button>
             <button class="cashier-filter" data-status="disabled">Disabled</button>
         </div>
-        <section id="cashierGrid" class="cashier-grid" aria-live="polite"><div class="cashier-empty"><i class="fas fa-spinner fa-spin"></i><p>Loading cashiers…</p></div></section>
+        <section id="cashierGrid" class="cashier-grid" aria-live="polite"><div class="cashier-empty app-empty loading"><span class="app-empty-icon"><i class="fas fa-spinner fa-spin"></i></span><strong>Loading cashiers</strong><p>Retrieving team members…</p></div></section>
+        <div id="cashiersPager" class="list-pagination-status" aria-live="polite"></div>
     </main>
 </div>
 <script src="/static/scripts/dashboard.js"></script>

@@ -18,7 +18,7 @@
             <div class="top-bar-left">
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-expanded="false"></button>
                 <div class="page-heading">
-                    <h1 style="margin-left: 5px; margin-bottom: 1px;">Dashboard</h1>
+                    <h1>Dashboard</h1>
                     <div class="workspace-context">
                         {% if not shops %}
                         <span class="context-status warning"><i class="fas fa-triangle-exclamation"></i>Create a shop to begin</span>
@@ -45,7 +45,7 @@
             <div class="section-heading"><div><span class="eyebrow">Shop overview</span><h2 id="overviewTitle">At a glance</h2></div><span class="reporting-label">All time</span></div>
             <article class="revenue-hero">
                 <div class="metric-icon"><i class="fas fa-wallet"></i></div>
-                <div class="revenue-copy"><span class="metric-label">Paid revenue</span><strong>KES {{ "{:,.0f}".format(revenue) }}</strong><span class="metric-support"><i class="fas fa-circle-check"></i>Paid and shipped orders</span></div>
+                <div class="revenue-copy"><span class="metric-label">Paid revenue</span><strong>KES {{ "{:,.0f}".format(revenue) }}</strong><span class="metric-support"><i class="fas fa-circle-check"></i> Paid and shipped orders</span></div>
                 <div class="revenue-mark" aria-hidden="true"><i class="fas fa-chart-line"></i></div>
             </article>
             <div class="secondary-kpis">
@@ -59,8 +59,9 @@
         <section class="quick-actions-section" aria-labelledby="quickActionsTitle">
             <div class="section-heading compact"><div><span class="eyebrow">Shortcuts</span><h2 id="quickActionsTitle">Quick actions</h2></div></div>
             <div class="dashboard-command-bar">
-                <button class="command-button command-button-primary" data-href="/orders/create"><i class="fas fa-plus" aria-hidden="true"></i><span>New order</span></button>
-                <button class="command-button command-button-secondary" data-href="/customers"><i class="fas fa-users" aria-hidden="true"></i><span>Customers</span></button>
+                <button class="command-button command-button-primary" data-href="/orders/create"><span class="command-icon"><i class="fas fa-plus" aria-hidden="true"></i></span><span class="command-copy"><strong>New order</strong><small>Record a customer sale</small></span><i class="fas fa-arrow-right command-arrow" aria-hidden="true"></i></button>
+                <button class="command-button command-button-secondary" data-href="/customers"><span class="command-icon"><i class="fas fa-users" aria-hidden="true"></i></span><span class="command-copy"><strong>Customers</strong><small>View customer records</small></span><i class="fas fa-arrow-right command-arrow" aria-hidden="true"></i></button>
+                <button class="command-button command-button-secondary" data-href="/products"><span class="command-icon products"><i class="fas fa-box" aria-hidden="true"></i></span><span class="command-copy"><strong>Products</strong><small>Manage stock and prices</small></span><i class="fas fa-arrow-right command-arrow" aria-hidden="true"></i></button>
             </div>
         </section>
 

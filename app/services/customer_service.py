@@ -1,4 +1,5 @@
 from uuid import UUID
+from datetime import UTC, datetime
 
 from fastapi import HTTPException, status
 
@@ -101,7 +102,11 @@ class CustomerService:
     async def delete_customer(
         self, customer_id: UUID, *, attendant: Attendant
     ) -> None:
+        if attendant.role != AttendantRole.ADMIN:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only administrators can delete customers.")
         customer = await self.get_customer(customer_id, attendant=attendant)
+        customer.properties["deleted_at"] = datetime.now(UTC).isoformat()
+        customer.properties["deleted_by"] = str(attendant.uuid)
         await self.customer_repository.delete(customer)
 
     async def _ensure_shop_access(

@@ -297,6 +297,23 @@ async def customers(
     )
 
 
+@router.get("/trash")
+async def trash(
+    request: Request,
+    service: AttendantService = Depends(get_attendant_service),
+):
+    attendant = await ensure_login(request=request, service=service)
+    if attendant is None:
+        return RedirectResponse(url="/")
+    if attendant.role != AttendantRole.ADMIN:
+        return RedirectResponse(url="/dashboard", status_code=403)
+    try:
+        service.require_elevated_session(request=request)
+    except StarletteHTTPException:
+        return RedirectResponse(url="/dashboard?elevation=required", status_code=303)
+    return templates.TemplateResponse(request=request, name="trash.html", context={"role": attendant.role.value, "attendant": attendant})
+
+
 @router.get("/customers/create")
 async def customers_create(
     request: Request,

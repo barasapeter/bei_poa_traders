@@ -5,7 +5,7 @@ from uuid import UUID
 from fastapi import HTTPException, status
 
 from app.core.exceptions import NotFoundError
-from app.models.attendant import Attendant
+from app.models.attendant import Attendant, AttendantRole
 from app.models.basket import Basket
 from app.models.order import Order, OrderStage
 from app.repositories.customer_repository import CustomerRepository
@@ -85,13 +85,21 @@ class OrderService:
         return self._serialize(order)
 
     async def list_orders(
-        self, *, attendant: Attendant, limit: int, offset: int
+        self,
+        *,
+        attendant: Attendant,
+        limit: int,
+        offset: int,
+        stage: OrderStage | None = None,
     ) -> list[OrderRead]:
         shops = await self.shop_service.list_shops(attendant=attendant)
         if not shops:
             return []
         orders = await self.order_repository.list(
-            shop_ids=[shop.uuid for shop in shops], limit=limit, offset=offset
+            shop_ids=[shop.uuid for shop in shops],
+            limit=limit,
+            offset=offset,
+            stage=stage,
         )
         return [self._serialize(order) for order in orders]
 
@@ -100,6 +108,14 @@ class OrderService:
     ) -> OrderRead:
         order = await self._get_accessible_order(order_id, attendant=attendant)
         return self._serialize(order)
+
+    async def delete_order(self, order_id: UUID, *, attendant: Attendant) -> None:
+        if attendant.role != AttendantRole.ADMIN:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only administrators can delete orders.")
+        order = await self._get_accessible_order(order_id, attendant=attendant)
+        order.properties["deleted_at"] = datetime.now(UTC).isoformat()
+        order.properties["deleted_by"] = str(attendant.uuid)
+        await self.order_repository.commit(order)
 
     async def update_stage(
         self,

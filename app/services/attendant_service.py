@@ -307,6 +307,9 @@ class AttendantService:
         )
 
         new_id_number = update_data.get("id_number")
+        if new_id_number is not None:
+            new_id_number = new_id_number.strip()
+            update_data["id_number"] = new_id_number
 
         if new_id_number is not None and new_id_number != attendant.id_number:
             # Validate ID number length
@@ -315,7 +318,9 @@ class AttendantService:
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="ID number must be exactly 8 characters.",
                 )
-            existing = await self.attendant_repository.get_by_id_number(new_id_number)
+            existing = await self.attendant_repository.get_other_by_id_number(
+                new_id_number, excluding_id=attendant.uuid
+            )
 
             if existing is not None:
                 raise ConflictError("An attendant with this ID number already exists.")

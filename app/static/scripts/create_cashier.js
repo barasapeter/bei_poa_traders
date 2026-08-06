@@ -114,7 +114,7 @@
         if (otherPhone) payload.properties.contacts.other_phone = otherPhone;
 
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+        submitBtn.innerHTML = '<span class="ui-spinner"></span><span>Creating…</span>';
 
         try {
             const response = await fetch('/api/v1/attendants', {

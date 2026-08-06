@@ -1,8 +1,14 @@
 (function () {
     const grid = document.getElementById('cashierGrid');
     const filters = document.querySelectorAll('.cashier-filter');
+    const pager = document.getElementById('cashiersPager');
     let cashiers = [];
     let selectedStatus = 'active';
+    const pageSize = 20;
+    let offset = 0;
+    let loading = false;
+    let hasMore = true;
+    let requestId = 0;
     function escapeHtml(value) {
         const node = document.createElement('span');
         node.textContent = value ?? '';
@@ -26,26 +32,30 @@
         document.execCommand('copy');
         field.remove();
     }
-    function updateSummary() {
-        document.getElementById('cashierTotal').textContent = cashiers.length;
-        ['active', 'inactive', 'disabled'].forEach(status => {
-            document.getElementById(`cashier${status.charAt(0).toUpperCase()}${status.slice(1)}`).textContent =
-                cashiers.filter(cashier => cashier.status === status).length;
-        });
+    async function updateSummary() {
+        try {
+            const response = await fetch('/api/v1/cashiers/summary');
+            if (!response.ok) return;
+            const summary = await response.json();
+            document.getElementById('cashierTotal').textContent = summary.total;
+            ['active', 'inactive', 'disabled'].forEach(status => {
+                document.getElementById(`cashier${status.charAt(0).toUpperCase()}${status.slice(1)}`).textContent = summary[status];
+            });
+        } catch (_) { /* Keep the existing summary values. */ }
     }
     function render() {
-        updateSummary();
         const visible = selectedStatus ? cashiers.filter(cashier => cashier.status === selectedStatus) : cashiers;
         if (!visible.length) {
-            grid.innerHTML = '<div class="cashier-empty"><i class="fas fa-user-shield"></i><p>No cashiers in this view.</p><a href="/cashiers/create">Create a cashier</a></div>';
+            grid.innerHTML = '<div class="cashier-empty app-empty"><span class="app-empty-icon"><i class="fas fa-user-shield"></i></span><strong>No cashiers in this view</strong><p>Team members matching this status will appear here.</p><a class="app-empty-action" href="/cashiers/create"><i class="fas fa-plus"></i> Add cashier</a></div>';
             return;
         }
         grid.innerHTML = visible.map(cashier => {
+            const detail = (label, icon, value) => `<div class="cashier-detail"><span class="cashier-detail-icon"><i class="fas fa-${icon}"></i></span><span><small>${label}</small><strong class="${value ? '' : 'is-empty'}">${value ? escapeHtml(value) : 'Not provided'}</strong></span></div>`;
             const details = [
-                cashier.id_number ? `<div class="cashier-detail"><i class="fas fa-id-card"></i><span><small>ID number</small><strong>${escapeHtml(cashier.id_number)}</strong></span></div>` : '',
-                cashier.main_phone ? `<div class="cashier-detail"><i class="fas fa-phone"></i><span><small>Main phone</small><strong>${escapeHtml(cashier.main_phone)}</strong></span></div>` : '',
-                cashier.other_phone ? `<div class="cashier-detail"><i class="fas fa-phone"></i><span><small>Other phone</small><strong>${escapeHtml(cashier.other_phone)}</strong></span></div>` : ''
-            ].filter(Boolean).join('');
+                detail('ID number', 'id-card', cashier.id_number),
+                detail('Main phone', 'phone', cashier.main_phone),
+                detail('Other phone', 'phone', cashier.other_phone)
+            ].join('');
             const added = cashier.created_at
                 ? `<span class="cashier-added">Added ${new Date(cashier.created_at).toLocaleDateString()}</span>`
                 : '';
@@ -66,40 +76,85 @@
                     <div class="cashier-identity"><h3>${escapeHtml(cashier.name)}</h3><span>Cashier</span></div>
                     <span class="cashier-status ${cashier.status}">${statusLabel(cashier.status)}</span>
                 </div>
-                ${details ? `<div class="cashier-details">${details}</div>` : ''}
+                <div class="cashier-details">${details}</div>
                 ${credentials}
                 <div class="cashier-card-foot">
                     ${added}
                     <div class="cashier-actions">
                         <button type="button" class="cashier-reset"><i class="fas fa-rotate-right"></i> ${cashier.status === 'inactive' ? 'New password' : 'Reset password'}</button>
-                        <button type="button" class="cashier-toggle ${cashier.status === 'disabled' ? 'enable' : 'disable'}" data-status="${cashier.status === 'disabled' ? 'active' : 'disabled'}"><i class="fas fa-${cashier.status === 'disabled' ? 'user-check' : 'user-slash'}"></i> ${cashier.status === 'disabled' ? 'Enable access' : 'Disable access'}</button>
+                        <button type="button" class="cashier-toggle ${cashier.status === 'disabled' ? 'enable' : 'disable'}" data-status="${cashier.status === 'disabled' ? 'active' : 'disabled'}"><i class="fas fa-${cashier.status === 'disabled' ? 'user-check' : 'user-slash'}"></i> ${cashier.status === 'disabled' ? 'Restore access' : 'Restrict access'}</button>
+                        <button type="button" class="cashier-delete" aria-label="Move ${escapeHtml(cashier.name)} to Trash" title="Move to Trash"><i class="fas fa-trash"></i></button>
                     </div>
                 </div>
             </article>`;
         }).join('');
     }
-    async function load() {
+    function pagerState(state) {
+        if (!pager) return;
+        pager.className = `list-pagination-status${state === 'end' ? ' is-end' : ''}`;
+        pager.innerHTML = state === 'loading'
+            ? '<span class="ui-spinner"></span><span>Loading more cashiers…</span>'
+            : state === 'end' ? '<span>End of team</span>' : '';
+    }
+    async function load(reset = false) {
+        if (reset) {
+            cashiers = [];
+            offset = 0;
+            hasMore = true;
+            requestId += 1;
+            loading = false;
+        }
+        if (loading || !hasMore) return;
+        const activeRequest = requestId;
+        loading = true;
+        if (offset > 0) pagerState('loading');
         try {
-            const response = await fetch('/api/v1/cashiers');
-            if (response.status === 401) return window.location.href = '/';
+            const status = selectedStatus ? `&status=${encodeURIComponent(selectedStatus)}` : '';
+            const response = await fetch(`/api/v1/cashiers?limit=${pageSize}&offset=${offset}${status}`);
+            if (response.status === 401) { hasMore = false; return window.location.href = '/'; }
             if (!response.ok) throw new Error();
-            cashiers = await response.json();
-            selectedStatus = cashiers.some(cashier => cashier.status === 'active') ? 'active' : '';
-            filters.forEach(filter => {
-                filter.classList.toggle('active', filter.dataset.status === selectedStatus);
-            });
+            const page = await response.json();
+            if (activeRequest !== requestId) return;
+            cashiers.push(...page);
+            offset += page.length;
+            hasMore = page.length === pageSize;
             render();
+            pagerState(hasMore ? '' : 'end');
         } catch (_) {
-            grid.innerHTML = '<div class="cashier-empty error"><i class="fas fa-circle-exclamation"></i><p>Cashiers could not be loaded.</p></div>';
+            hasMore = false;
+            if (!offset) grid.innerHTML = '<div class="cashier-empty app-empty error"><span class="app-empty-icon"><i class="fas fa-circle-exclamation"></i></span><strong>Cashiers could not be loaded</strong><p>Check your connection, then refresh the page.</p></div>';
+            pagerState('');
+        } finally {
+            if (activeRequest === requestId) {
+                loading = false;
+                if (hasMore && pager?.getBoundingClientRect().top < window.innerHeight + 240) setTimeout(() => load(false), 0);
+            }
         }
     }
     filters.forEach(button => button.addEventListener('click', function () {
         filters.forEach(filter => filter.classList.remove('active'));
         this.classList.add('active');
         selectedStatus = this.dataset.status;
-        render();
+        load(true);
     }));
     grid.addEventListener('click', async function (event) {
+        const deleteButton = event.target.closest('.cashier-delete');
+        if (deleteButton) {
+            const card = deleteButton.closest('.cashier-card');
+            const confirmed = await window.appConfirm({title:'Move cashier to Trash?', message:'The cashier will immediately lose access. Enter your administrator password to continue.', confirmLabel:'Move to Trash', tone:'danger', requirePassword:true});
+            if (!confirmed) return;
+            const response = await fetch(`/api/v1/cashiers/${card.dataset.id}`, {method:'DELETE'});
+            if (response.ok) {
+                cashiers = cashiers.filter(item => item.uuid !== card.dataset.id);
+                load(true);
+                updateSummary();
+                window.showToast?.('Cashier moved to Trash.', 'success');
+            } else {
+                const data = await response.json();
+                window.showToast?.(data.detail || 'Cashier could not be deleted.', 'error');
+            }
+            return;
+        }
         const copyButton = event.target.closest('.cashier-copy');
         if (copyButton) {
             const card = copyButton.closest('.cashier-card');
@@ -142,7 +197,8 @@
                 filters.forEach(filter => {
                     filter.classList.toggle('active', filter.dataset.status === selectedStatus);
                 });
-                render();
+                load(true);
+                updateSummary();
                 window.showToast?.('Temporary login created. Copy it from the cashier card.', 'success');
             } catch (_) {
                 window.showToast?.('Network error. Please try again.', 'error');
@@ -180,11 +236,17 @@
             }
             cashiers = cashiers.map(cashier => cashier.uuid === data.uuid ? data : cashier);
             window.showToast?.(`Cashier ${data.status === 'disabled' ? 'disabled' : 'enabled'}.`, 'success');
-            render();
+            load(true);
+            updateSummary();
         } catch (_) {
             window.showToast?.('Network error. Please try again.', 'error');
             button.disabled = false;
         }
     });
-    load();
+    const observer = new IntersectionObserver(entries => {
+        if (entries[0]?.isIntersecting) load(false);
+    }, {rootMargin: '240px 0px'});
+    if (pager) observer.observe(pager);
+    updateSummary();
+    load(true);
 })();

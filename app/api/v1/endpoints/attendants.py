@@ -82,8 +82,12 @@ async def update_attendant(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="This account is suspended.",
             )
-        payload = payload.model_copy(deep=True)
-        payload.role = None
+        # Self-service profile updates must not be able to change the attendant's
+        # role. Re-validate without that field so it remains unset; assigning None
+        # would otherwise produce an UPDATE that violates the NOT NULL constraint.
+        payload = AttendantUpdate.model_validate(
+            payload.model_dump(exclude={"role"}, exclude_unset=True)
+        )
         if payload.properties is not None:
             allowed = {"contacts", "email", "address"}
             payload.properties = {

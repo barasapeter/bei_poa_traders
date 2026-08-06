@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · Trash</title>
+    <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <link rel="stylesheet" href="/static/styles/trash.css" />
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="/static/scripts/lucide_icons.js" defer></script>
+</head>
+<body class="trash-workspace">
+<div class="page-wrapper">
+    {% include "_app_sidebar.html" %}
+    <main class="main trash-page">
+        <header class="top-bar trash-header">
+            <div class="top-bar-left">
+                <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation"></button>
+                <h1>Trash</h1>
+            </div>
+            <span class="trash-security"><i class="fas fa-lock"></i><span><strong>Elevated access</strong><small>Password protected</small></span></span>
+        </header>
+
+        <section class="trash-summary" aria-label="Trash information">
+            <div class="trash-summary-icon"><i class="fas fa-trash"></i></div>
+            <div><strong>Deleted records stay recoverable</strong><span>Nothing here is permanently removed until an administrator confirms it.</span></div>
+            <span class="trash-count" id="trashCount" aria-live="polite">— records</span>
+        </section>
+
+        <section class="trash-panel">
+            <div class="trash-panel-head">
+                <div><h2>Deleted records</h2><p>Most recently deleted records appear first.</p></div>
+                <div class="trash-legend"><span><i class="fas fa-rotate-left"></i> Restore</span><span><i class="fas fa-trash"></i> Permanent</span></div>
+            </div>
+            <div id="trashList" class="trash-list" aria-live="polite" aria-busy="true">
+                <div class="trash-state loading"><span class="trash-state-icon"><span class="ui-spinner"></span></span><strong>Loading Trash</strong><p>Retrieving protected records…</p></div>
+            </div>
+            <div id="trashPager" class="list-pagination-status" aria-live="polite"></div>
+        </section>
+    </main>
+</div>
+<script src="/static/scripts/dashboard.js"></script>
+<script src="/static/scripts/trash.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import secrets
 import string
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -15,12 +16,34 @@ class CashierService:
     def __init__(self, attendant_repository: AttendantRepository) -> None:
         self.attendant_repository = attendant_repository
 
-    async def list_cashiers(self, *, administrator: Attendant) -> list[CashierRead]:
+    async def list_cashiers(
+        self,
+        *,
+        administrator: Attendant,
+        limit: int = 100,
+        offset: int = 0,
+        account_status: str | None = None,
+    ) -> list[CashierRead]:
         self._ensure_admin(administrator)
         cashiers = await self.attendant_repository.list_cashiers_by_owner(
-            administrator.uuid
+            administrator.uuid,
+            limit=limit,
+            offset=offset,
+            account_status=account_status,
         )
         return [self._serialize(cashier) for cashier in cashiers]
+
+    async def summary(self, *, administrator: Attendant) -> dict[str, int]:
+        self._ensure_admin(administrator)
+        cashiers = await self.attendant_repository.list_cashiers_by_owner(
+            administrator.uuid, limit=10000, offset=0
+        )
+        counts = {"total": len(cashiers), "active": 0, "inactive": 0, "disabled": 0}
+        for cashier in cashiers:
+            account = cashier.properties.get("account", "active")
+            if account in counts:
+                counts[account] += 1
+        return counts
 
     async def update_status(
         self,
@@ -71,6 +94,17 @@ class CashierService:
         cashier.properties.pop("status_before_disabled", None)
         updated = await self.attendant_repository.update(cashier)
         return self._serialize(updated)
+
+    async def delete_cashier(self, cashier_id: UUID, *, administrator: Attendant) -> None:
+        self._ensure_admin(administrator)
+        cashier = await self._owned_cashier(cashier_id, administrator=administrator)
+        cashier.properties["status_before_deleted"] = cashier.properties.get(
+            "account", "active"
+        )
+        cashier.properties["deleted_at"] = datetime.now(UTC).isoformat()
+        cashier.properties["deleted_by"] = str(administrator.uuid)
+        cashier.properties["account"] = "disabled"
+        await self.attendant_repository.delete(cashier)
 
     async def _owned_cashier(
         self,

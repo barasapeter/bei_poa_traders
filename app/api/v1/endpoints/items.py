@@ -21,12 +21,18 @@ async def authenticated_attendant(
 async def list_items(
     shop_id: UUID | None = Query(default=None),
     search: str | None = Query(default=None, max_length=255),
+    limit: int = Query(default=100, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     attendant=Depends(authenticated_attendant),
     service: ItemService = Depends(get_item_service),
 ) -> list[ItemRead]:
     if shop_id is not None:
-        return await service.list_items(shop_id, attendant=attendant)
-    return await service.list_all_items(attendant=attendant, search=search)
+        return await service.list_items(
+            shop_id, attendant=attendant, limit=limit, offset=offset
+        )
+    return await service.list_all_items(
+        attendant=attendant, search=search, limit=limit, offset=offset
+    )
 
 
 @router.post("", response_model=ItemRead, status_code=status.HTTP_201_CREATED)

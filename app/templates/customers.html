@@ -11,7 +11,7 @@
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="/static/scripts/lucide_icons.js" defer></script>
 </head>
-<body>
+<body class="customers-page">
     <div class="page-wrapper">
         {% include "_app_sidebar.html" %}
         <main class="main">
@@ -29,13 +29,11 @@
                 </div>
             </div>
             <section class="customer-panel">
-                <div class="customer-header">
-                    <span>Customer</span><span>Business</span><span>Location</span><span>Contact</span><span>Actions</span>
-                </div>
-                <div id="customerList" class="customer-list" aria-live="polite">
-                    <div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading customers…</p></div>
+                <div id="customerList" class="customer-list" data-role="{{ role }}" aria-live="polite">
+                    <div class="empty-state app-empty loading"><span class="app-empty-icon"><i class="fas fa-spinner fa-spin"></i></span><strong>Loading customers</strong><p>Retrieving customer records…</p></div>
                 </div>
             </section>
+            <div id="customersPager" class="list-pagination-status" aria-live="polite"></div>
         </main>
     </div>
     <script src="/static/scripts/dashboard.js"></script>

@@ -79,6 +79,7 @@
             }
             const dialog = document.createElement('dialog');
             dialog.className = `action-dialog ${tone}`;
+            dialog.tabIndex = -1;
             dialog.innerHTML = `
                 <form method="dialog" class="action-dialog-card">
                     <div class="dialog-icon"><i class="fas"></i></div>
@@ -139,12 +140,11 @@
                     const password = dialog.querySelector('input').value;
                     if (!password) {
                         error.textContent = 'Enter your password to continue.';
-                        dialog.querySelector('input').focus();
                         return;
                     }
                     confirmButton.disabled = true;
                     confirmButton.innerHTML =
-                        '<i class="fas fa-spinner fa-spin"></i> Verifying';
+                        '<span class="ui-spinner"></span><span>Verifying…</span>';
                     try {
                         const response = await fetch('/api/v1/auth/elevate', {
                             method: 'POST',
@@ -157,7 +157,6 @@
                                 data.detail || 'Password verification failed.';
                             confirmButton.disabled = false;
                             confirmButton.textContent = confirmLabel;
-                            dialog.querySelector('input').select();
                             return;
                         }
                     } catch (_) {
@@ -173,9 +172,7 @@
             window.setDialogScrollLock(true);
             dialog.showModal();
             setTimeout(() => {
-                (requirePassword
-                    ? dialog.querySelector('input')
-                    : cancelButton).focus();
+                (requirePassword ? dialog : cancelButton).focus();
             }, 30);
         });
     };
@@ -217,5 +214,10 @@
     });
 
     markCurrentPage();
+    document.querySelector('.trash-nav')?.addEventListener('click', async event => {
+        event.preventDefault();
+        const confirmed = await window.appConfirm({title:'Open protected Trash?', message:'Enter your administrator password to view deleted records.', confirmLabel:'Open Trash', tone:'danger', requirePassword:true});
+        if (confirmed) window.location.href = '/trash';
+    });
     setDrawer(false);
 })();

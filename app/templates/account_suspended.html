@@ -9,115 +9,93 @@
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="/static/scripts/lucide_icons.js" defer></script>
     <style>
-        :root {
-            color-scheme: light;
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            color: #16211d;
-            background: #f4f7f5;
-        }
         * { box-sizing: border-box; }
-        body {
-            min-height: 100vh;
+        body.suspended-page {
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
             margin: 0;
-            display: grid;
-            place-items: center;
             padding: 24px;
-            background:
-                radial-gradient(circle at 15% 10%, rgba(35, 87, 216, .13), transparent 32rem),
-                #f4f7f5;
+            color: #344054;
+            background: #f3f5f8;
         }
-        main {
-            width: min(100%, 520px);
-            padding: clamp(28px, 6vw, 48px);
-            border: 1px solid #e2e9e5;
-            border-radius: 24px;
-            background: rgba(255, 255, 255, .96);
-            box-shadow: 0 24px 70px rgba(20, 44, 33, .12);
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 36px;
-            color: #2357d8;
-            font-weight: 800;
-        }
-        .status-icon {
-            width: 64px;
-            height: 64px;
-            display: grid;
-            place-items: center;
-            margin-bottom: 24px;
-            border-radius: 20px;
-            color: #a14920;
-            background: #fff0e8;
-            font-size: 26px;
-        }
-        .identity {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 24px;
-        }
-        .avatar {
-            width: 64px;
-            height: 64px;
-            display: grid;
-            place-items: center;
-            flex: 0 0 auto;
+        .suspension-card {
+            position: relative;
+            width: min(100%, 560px);
             overflow: hidden;
-            border: 4px solid #eef4f1;
-            border-radius: 20px;
-            color: #2357d8;
-            background: #edf3ff;
-            font-size: 22px;
-            font-weight: 800;
+            background: #fff;
+            border: 1px solid #e0e4ea;
+            border-radius: 18px;
+            box-shadow: 0 24px 70px rgba(16,24,40,.14);
         }
+        .severity-line { height: 5px; background: #b42318; }
+        .suspension-content { --suspension-pad: clamp(24px, 6vw, 38px); padding: var(--suspension-pad); }
+        .brand { display: flex; align-items: center; gap: 8px; margin-bottom: 30px; color: #536075; font-size: 11px; font-weight: 720; }
+        .brand-mark { width: 29px; height: 29px; display: grid; place-items: center; color: #fff; background: #1c2d45; border-radius: 8px; }
+        .brand-mark svg { width: 14px; height: 14px; }
+        .severity-header { display: grid; grid-template-columns: 50px minmax(0,1fr); align-items: center; gap: 14px; }
+        .status-icon { width: 50px; height: 50px; display: grid; place-items: center; color: #b42318; background: #fff0ee; border: 1px solid #f3cbc7; border-radius: 14px; }
+        .status-icon svg { width: 21px; height: 21px; }
+        .severity-copy { min-width: 0; }
+        .severity-label { display: block; margin-bottom: 4px; color: #b42318; font-size: 9px; font-weight: 780; letter-spacing: .09em; text-transform: uppercase; }
+        h1 { margin: 0; color: #151922; font-size: clamp(24px, 5vw, 31px); line-height: 1.15; letter-spacing: -.04em; }
+        .lead { margin: 16px 0 0; color: #596579; font-size: 13px; line-height: 1.65; }
+        .identity { display: flex; align-items: center; gap: 11px; margin-top: 22px; padding: 12px; background: #fafbfc; border: 1px solid #e5e8ee; border-radius: 12px; }
+        .avatar { width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 auto; overflow: hidden; color: #315bea; background: #edf1ff; border-radius: 10px; font-size: 13px; font-weight: 760; }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .identity strong, .identity span { display: block; }
-        .identity strong { font-size: 16px; }
-        .identity span { margin-top: 3px; color: #74827c; font-size: 13px; }
-        h1 { margin: 0 0 12px; font-size: clamp(28px, 6vw, 38px); letter-spacing: -.04em; }
-        p { margin: 0; color: #607069; font-size: 16px; line-height: 1.65; }
-        .actions { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
-        a {
-            min-height: 46px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            padding: 0 18px;
-            border-radius: 12px;
-            color: #fff;
-            background: #2357d8;
-            font-weight: 750;
-            text-decoration: none;
+        .identity > div:last-child { min-width: 0; display: grid; gap: 1px; }
+        .identity strong { overflow: hidden; color: #253149; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+        .identity span { color: #8792a2; font-size: 9px; }
+        .impact-panel { margin-top: 12px; padding: 14px; background: #fff8f7; border: 1px solid #f2d2cf; border-radius: 12px; }
+        .impact-panel h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; color: #7a271f; font-size: 11px; font-weight: 720; }
+        .impact-panel h2 svg { width: 14px; height: 14px; }
+        .impact-panel ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+        .impact-panel li { position: relative; padding-left: 15px; color: #76514e; font-size: 10px; line-height: 1.5; }
+        .impact-panel li::before { content: ""; position: absolute; top: 6px; left: 1px; width: 5px; height: 5px; border-radius: 50%; background: #d92d20; }
+        .recovery { display: flex; align-items: flex-start; gap: 9px; margin-top: 16px; color: #667386; font-size: 10px; line-height: 1.55; }
+        .recovery svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; color: #315bea; }
+        .recovery strong { color: #344054; }
+        .actions { display: flex; justify-content: flex-end; gap: 8px; margin: 26px calc(0px - var(--suspension-pad)) calc(0px - var(--suspension-pad)); padding: 14px var(--suspension-pad); background: #fafbfc; border-top: 1px solid #e5e8ee; }
+        .actions a { min-height: 39px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 13px; border: 1px solid #cfd6df; border-radius: 9px; color: #465267; background: #fff; font-size: 10px; font-weight: 690; text-decoration: none; }
+        .actions a svg { width: 14px; height: 14px; }
+        .actions a:hover { color: #172033; background: #f4f6f8; border-color: #aeb8c5; }
+        .actions a.primary { color: #fff; background: #1c2d45; border-color: #1c2d45; }
+        .actions a.primary:hover { color: #fff; background: #142239; }
+        @media (max-width: 440px) {
+            body.suspended-page { padding: 12px; }
+            .suspension-content { padding: 22px 18px; }
+            .brand { margin-bottom: 24px; }
+            .severity-header { grid-template-columns: 44px minmax(0,1fr); gap: 11px; }
+            .status-icon { width: 44px; height: 44px; }
+            .actions { display: grid; grid-template-columns: 1fr 1fr; margin: 24px -18px -22px; padding: 13px 18px; }
+            .actions a { width: 100%; }
         }
-        a.secondary { color: #33463d; background: #edf2ef; }
     </style>
 </head>
-<body>
-    <main>
-        <div class="brand"><i class="fas fa-cubes"></i> Bei Poa Traders</div>
-        {% if attendant %}
-        <div class="identity">
-            <div class="avatar">
-                {% if attendant.avatar_image_url %}
-                <img src="{{ attendant.avatar_image_url }}" alt="{{ attendant.name }}" />
-                {% else %}
-                {{ attendant.name[:1]|upper }}
-                {% endif %}
+<body class="suspended-page">
+    <main class="suspension-card">
+        <div class="severity-line"></div>
+        <div class="suspension-content">
+            <div class="brand"><span class="brand-mark"><i class="fas fa-cubes"></i></span><span>Bei Poa Traders</span></div>
+            <header class="severity-header">
+                <div class="status-icon"><i class="fas fa-user-lock"></i></div>
+                <div class="severity-copy"><h1>Account suspended</h1></div>
+            </header>
+            <p class="lead">This account has been disabled by an administrator and cannot access the workspace.</p>
+
+            {% if attendant %}
+            <div class="identity">
+                <div class="avatar">{% if attendant.avatar_image_url %}<img src="{{ attendant.avatar_image_url }}" alt="{{ attendant.name }}" />{% else %}{{ attendant.name[:1]|upper }}{% endif %}</div>
+                <div><strong>{{ attendant.name }}</strong><span>Access restricted</span></div>
             </div>
-            <div><strong>{{ attendant.name }}</strong><span>Cashier account</span></div>
-        </div>
-        {% else %}
-        <div class="status-icon"><i class="fas fa-user-lock"></i></div>
-        {% endif %}
-        <h1>Account suspended</h1>
-        <p>You have been restricted from accessing your account. That's all we know.</p>
-        <div class="actions">
-            <a href="/"><i class="fas fa-rotate-right"></i> Try again</a>
-            <a class="secondary" href="/logout"><i class="fas fa-arrow-right-from-bracket"></i> Sign out</a>
+            {% endif %}
+
+            <section class="impact-panel" aria-labelledby="impactTitle">
+                <h2 id="impactTitle"><i class="fas fa-shield-halved"></i> What this means</h2>
+                <ul><li>Dashboard, orders, customers, and inventory are unavailable.</li><li>No transactions or account changes can be made.</li><li>Existing business records remain secure and unchanged.</li></ul>
+            </section>
+            <div class="recovery"><i class="fas fa-circle-info"></i><span><strong>Need access restored?</strong><br />Contact your administrator. Only an administrator can reactivate this account.</span></div>
+            <div class="actions"><a href="/"> Check access again</a><a class="primary" href="/logout"> Sign out</a></div>
         </div>
     </main>
 </body>

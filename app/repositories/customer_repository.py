@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from uuid import UUID
 
 from sqlalchemy import or_, select
@@ -17,7 +19,10 @@ class CustomerRepository:
         return customer
 
     async def get(self, customer_id: UUID) -> Customer | None:
-        return await self.session.get(Customer, customer_id)
+        result = await self.session.execute(select(Customer).where(
+            Customer.uuid == customer_id, ~Customer.properties.has_key("deleted_at")  # noqa: E711
+        ))
+        return result.scalar_one_or_none()
 
     async def get_by_id_number(
         self, *, business_id: UUID, id_number: str
@@ -26,6 +31,7 @@ class CustomerRepository:
             select(Customer).where(
                 Customer.business_id == business_id,
                 Customer.id_number == id_number,
+                ~Customer.properties.has_key("deleted_at"),  # noqa: E711
             )
         )
         return result.scalar_one_or_none()
@@ -38,7 +44,9 @@ class CustomerRepository:
         offset: int,
         search: str | None = None,
     ) -> list[Customer]:
-        statement = select(Customer).where(Customer.business_id.in_(business_ids))
+        statement = select(Customer).where(
+            Customer.business_id.in_(business_ids), ~Customer.properties.has_key("deleted_at")  # noqa: E711
+        )
         if search:
             term = f"%{search.strip()}%"
             statement = statement.where(
@@ -60,5 +68,21 @@ class CustomerRepository:
         return customer
 
     async def delete(self, customer: Customer) -> None:
+        await self.session.commit()
+
+    async def get_deleted(self, customer_id: UUID) -> Customer | None:
+        result = await self.session.execute(select(Customer).where(
+            Customer.uuid == customer_id, Customer.properties.has_key("deleted_at")  # noqa: E711
+        ))
+        return result.scalar_one_or_none()
+
+    async def list_deleted(self, business_ids: list[UUID] | None = None) -> list[Customer]:
+        statement = select(Customer).where(Customer.properties.has_key("deleted_at"))  # noqa: E711
+        if business_ids is not None:
+            statement = statement.where(Customer.business_id.in_(business_ids))
+        result = await self.session.execute(statement.order_by(Customer.updated_at.desc()))
+        return list(result.scalars())
+
+    async def permanently_delete(self, customer: Customer) -> None:
         await self.session.delete(customer)
         await self.session.commit()

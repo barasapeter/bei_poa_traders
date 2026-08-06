@@ -39,7 +39,7 @@
         }
 
         loginBtn.disabled = true;
-        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Signing in…</span>';
+        loginBtn.innerHTML = '<span class="ui-spinner"></span><span>Signing in…</span>';
 
         try {
             const response = await fetch('/api/v1/auth', {

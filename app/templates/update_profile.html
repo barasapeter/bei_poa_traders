@@ -43,7 +43,7 @@
                     <label for="idNumber">ID Number</label>
                     <div class="input-wrap">
                         <i class="fas fa-id-card"></i>
-                        <input type="text" id="idNumber" value="{{ attendant.id_number }}" placeholder="Enter ID number (8 characters)" maxlength="8" />
+                        <input type="text" id="idNumber" value="{{ attendant.id_number }}" data-original-value="{{ attendant.id_number }}" placeholder="Enter ID number (8 characters)" maxlength="8" />
                     </div>
                     <small style="color: #8ba0bc; font-size: 0.7rem; display: block; margin-top: 4px;">Must be exactly 8 characters</small>
                 </div>
@@ -51,7 +51,7 @@
                     <label for="name">Full Name</label>
                     <div class="input-wrap">
                         <i class="fas fa-user"></i>
-                        <input type="text" id="name" value="{{ attendant.name }}" placeholder="Enter full name" />
+                        <input type="text" id="name" value="{{ attendant.name }}" data-original-value="{{ attendant.name }}" placeholder="Enter full name" />
                     </div>
                 </div>
 

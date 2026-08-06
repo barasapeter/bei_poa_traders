@@ -1,7 +1,9 @@
 from uuid import UUID
+from datetime import UTC, datetime
+from fastapi import HTTPException, status
 
 from app.core.exceptions import ConflictError, NotFoundError
-from app.models.attendant import Attendant
+from app.models.attendant import Attendant, AttendantRole
 from app.models.item import Item
 from app.repositories.item_repository import ItemRepository
 from app.schemas.item import ItemCreate, ItemUpdate
@@ -15,18 +17,30 @@ class ItemService:
         self.item_repository = item_repository
         self.shop_service = shop_service
 
-    async def list_items(self, shop_id: UUID, *, attendant: Attendant) -> list[Item]:
+    async def list_items(
+        self, shop_id: UUID, *, attendant: Attendant, limit: int, offset: int
+    ) -> list[Item]:
         await self.shop_service.get_shop(shop_id, attendant=attendant)
-        return await self.item_repository.list_by_shop(shop_id)
+        return await self.item_repository.list_by_shop(
+            shop_id, limit=limit, offset=offset
+        )
 
     async def list_all_items(
-        self, *, attendant: Attendant, search: str | None = None
+        self,
+        *,
+        attendant: Attendant,
+        search: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
     ) -> list[Item]:
         shops = await self.shop_service.list_shops(attendant=attendant)
         if not shops:
             return []
         return await self.item_repository.list_by_shops(
-            [shop.uuid for shop in shops], search=search
+            [shop.uuid for shop in shops],
+            search=search,
+            limit=limit,
+            offset=offset,
         )
 
     async def create_item(
@@ -82,5 +96,9 @@ class ItemService:
         return await self.item_repository.update(item)
 
     async def delete_item(self, item_id: UUID, *, attendant: Attendant) -> None:
+        if attendant.role != AttendantRole.ADMIN:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only administrators can delete products.")
         item = await self.get_item(item_id, attendant=attendant)
+        item.properties["deleted_at"] = datetime.now(UTC).isoformat()
+        item.properties["deleted_by"] = str(attendant.uuid)
         await self.item_repository.delete(item)

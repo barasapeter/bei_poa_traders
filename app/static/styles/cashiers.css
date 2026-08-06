@@ -47,13 +47,12 @@
 
 .cashier-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
     gap: 14px;
 }
 .cashier-card {
     display: flex;
     min-width: 0;
-    min-height: 250px;
     flex-direction: column;
     overflow: hidden;
     background: var(--ui-surface);
@@ -107,14 +106,15 @@
 .cashier-status.disabled { color: var(--ui-danger); background: var(--ui-danger-soft); }
 .cashier-details {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 20px;
-    padding: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 14px 18px 18px;
 }
-.cashier-detail { display: flex; min-width: 0; align-items: flex-start; gap: 9px; }
-.cashier-detail > svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 2px; color: var(--ui-muted); }
+.cashier-detail { display: grid; min-width: 0; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px; padding: 9px; border: 1px solid #edf0f4; border-radius: 10px; background: #fafbfc; }
+.cashier-detail-icon { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: #315bea; background: #edf1ff; }
+.cashier-detail-icon svg { width: 13px; height: 13px; }
 .cashier-detail > span { display: grid; min-width: 0; gap: 2px; }
-.cashier-detail small { color: var(--ui-muted); font-size: 10px; }
+.cashier-detail small { color: #929cab; font-size: 9px; font-weight: 680; }
 .cashier-detail strong {
     overflow: hidden;
     color: var(--ui-text);
@@ -123,6 +123,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.cashier-detail strong.is-empty { color: #a0a8b5; font-weight: 520; }
+.cashier-detail:nth-child(2) .cashier-detail-icon { color: #267061; background: #eaf6f3; }
+.cashier-detail:nth-child(3) .cashier-detail-icon { color: #8b5b13; background: #fff5e4; }
 .cashier-credentials {
     display: grid;
     gap: 12px;
@@ -205,6 +208,9 @@
 .cashier-toggle.enable { color: var(--ui-success); }
 .cashier-toggle.enable:hover { background: var(--ui-success-soft); border-color: #b9dfcf; }
 .cashier-toggle:disabled, .cashier-reset:disabled { opacity: .55; cursor: wait; }
+.cashier-delete { width: 34px; min-height: 34px; display: grid; place-items: center; flex: 0 0 auto; padding: 0; color: #8993a3; background: transparent; border: 1px solid transparent; border-radius: 9px; cursor: pointer; }
+.cashier-delete svg { width: 15px; height: 15px; }
+.cashier-delete:hover { color: var(--ui-danger); background: var(--ui-danger-soft); border-color: #f2c8c3; }
 .cashier-empty {
     grid-column: 1 / -1;
     padding: 54px 20px;
@@ -218,16 +224,21 @@
 @media (max-width: 760px) {
     .cashier-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cashier-grid { grid-template-columns: 1fr; }
+    .cashier-details { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
 }
 
 @media (max-width: 420px) {
-    .cashier-card-head { grid-template-columns: 42px minmax(0, 1fr); padding: 15px; }
+    .cashier-card-head { grid-template-columns: 42px minmax(0, 1fr) auto; align-items: start; gap: 9px; padding: 15px; }
     .cashier-avatar { width: 42px; height: 42px; }
-    .cashier-status { grid-column: 2; justify-self: start; }
-    .cashier-details { grid-template-columns: 1fr; padding: 15px; }
+    .cashier-status { grid-column: 3; grid-row: 1; justify-self: end; max-width: 106px; overflow: hidden; text-overflow: ellipsis; }
+    .cashier-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 12px 15px 15px; }
+    .cashier-detail { grid-template-columns: 24px minmax(0, 1fr); gap: 6px; padding: 8px 7px; }
+    .cashier-detail-icon { width: 24px; height: 24px; }
+    .cashier-detail:nth-child(3) { grid-column: 1 / -1; }
     .cashier-credentials { margin: 0 15px 15px; }
     .cashier-login-values { grid-template-columns: 1fr; }
-    .cashier-card-foot { align-items: stretch; flex-direction: column; padding: 12px 15px 15px; }
-    .cashier-actions { width: 100%; margin-left: 0; }
-    .cashier-toggle, .cashier-reset { flex: 1; }
+    .cashier-card-foot { min-height: 0; align-items: center; padding: 10px 15px; }
+    .cashier-added { display: none; }
+    .cashier-actions { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; margin-left: 0; }
+    .cashier-toggle, .cashier-reset { width: 100%; min-width: 0; padding-inline: 7px; font-size: 10px; }
 }

@@ -16,6 +16,7 @@
         'circle-check': 'circle-check',
         'circle-exclamation': 'circle-alert',
         'circle-info': 'info',
+        'circle-xmark': 'circle-x',
         'clipboard-list': 'clipboard-list',
         'cloud': 'cloud',
         'cloud-upload-alt': 'cloud-upload',
@@ -28,6 +29,7 @@
         'exclamation-triangle': 'triangle-alert',
         'eye': 'eye',
         'eye-slash': 'eye-off',
+        'file': 'file',
         'file-invoice': 'file-text',
         'id-card': 'badge-check',
         'map-marker-alt': 'map-pin',
@@ -36,8 +38,10 @@
         'magnifying-glass': 'search',
         'note-sticky': 'sticky-note',
         'pen': 'pencil',
+        'phone-alt': 'phone',
         'plus': 'plus',
         'receipt': 'receipt-text',
+        'rotate-left': 'rotate-ccw',
         'rotate-right': 'refresh-cw',
         'save': 'save',
         'search': 'search',
@@ -51,20 +55,32 @@
         'sync-alt': 'refresh-cw',
         'times': 'x',
         'trash': 'trash-2',
+        'trash-alt': 'trash-2',
+        'trash-can': 'trash-2',
         'triangle-exclamation': 'triangle-alert',
+        'truck-fast': 'truck',
         'user': 'user-round',
         'user-check': 'user-round-check',
-        'user-cog': 'user-round-cog',
+        'user-cog': 'settings',
         'user-edit': 'user-round-pen',
         'user-group': 'users-round',
-        'user-lock': 'user-lock',
+        'user-lock': 'lock-keyhole',
         'user-plus': 'user-round-plus',
-        'user-shield': 'shield-user',
-        'user-tie': 'badge-user',
+        'user-shield': 'shield-check',
+        'user-tie': 'user-round',
         'users': 'users-round',
         'wand-magic-sparkles': 'sparkles'
     };
     let scheduled = false;
+
+    function supportedIcon(name) {
+        const icons = window.lucide?.icons;
+        if (!icons) return name;
+        const pascalName = name.split('-').map(
+            part => part.charAt(0).toUpperCase() + part.slice(1)
+        ).join('');
+        return icons[name] || icons[pascalName] ? name : 'info';
+    }
 
     function replaceIcons(root) {
         if (!window.lucide) return;
@@ -85,7 +101,7 @@
             );
             if (!iconClass) return;
             const legacyName = iconClass.slice(3);
-            icon.dataset.lucide = names[legacyName] || legacyName;
+            icon.dataset.lucide = supportedIcon(names[legacyName] || legacyName);
             icon.className = [
                 ...Array.from(icon.classList).filter(
                     className => !className.startsWith('fa') && className !== 'fas'

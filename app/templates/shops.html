@@ -25,6 +25,7 @@
             </form>
             <div id="shopMessage" class="shop-message" aria-live="polite"></div>
         </section>
+        <div class="list-pagination-status is-end"><span class="pagination-mark"></span><span>End of list</span></div>
         {% elif role == 'admin' %}
         <div class="shop-message show success"><i class="fas fa-circle-check"></i> Your account is configured for one shop. Manage it below.</div>
         {% endif %}
@@ -36,7 +37,7 @@
                 {% if role == 'admin' %}<button class="shop-delete" aria-label="Delete {{ shop.name }}"><i class="fas fa-trash"></i></button>{% endif %}
             </article>
             {% else %}
-            <div class="shop-empty"><i class="fas fa-store-slash"></i><h3>No shops yet</h3><p>Create your first shop to start managing customers and inventory.</p></div>
+            <div class="shop-empty app-empty"><span class="app-empty-icon"><i class="fas fa-store-slash"></i></span><strong>No shops yet</strong><p>Create your first shop to start managing customers and inventory.</p></div>
             {% endfor %}
         </section>
     </main>

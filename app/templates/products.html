@@ -21,7 +21,8 @@
         <div class="action-bar">
             <div class="search-wrapper"><i class="fas fa-search"></i><input id="productSearch" type="search" placeholder="Search products" /></div>
         </div>
-        <section id="productGrid" class="product-grid" data-current-attendant="{{ attendant.uuid }}" aria-live="polite"><div class="product-empty"><i class="fas fa-spinner fa-spin"></i><p>Loading products…</p></div></section>
+        <section id="productGrid" class="product-grid" data-current-attendant="{{ attendant.uuid }}" data-role="{{ role }}" aria-live="polite"><div class="product-empty app-empty loading"><span class="app-empty-icon"><i class="fas fa-spinner fa-spin"></i></span><strong>Loading products</strong><p>Retrieving your inventory…</p></div></section>
+        <div id="productsPager" class="list-pagination-status" aria-live="polite"></div>
     </main>
 </div>
 <script src="/static/scripts/dashboard.js"></script>

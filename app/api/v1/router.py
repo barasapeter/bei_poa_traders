@@ -9,6 +9,7 @@ from app.api.v1.endpoints import (
     items,
     orders,
     shops,
+    trash,
 )
 
 router = APIRouter()
@@ -20,3 +21,4 @@ router.include_router(shops.router, prefix="/shops", tags=["shops"])
 router.include_router(items.router, prefix="/items", tags=["items"])
 router.include_router(orders.router, prefix="/orders", tags=["orders"])
 router.include_router(auth.router, prefix="/auth", tags=["auth"])
+router.include_router(trash.router, prefix="/trash", tags=["trash"])

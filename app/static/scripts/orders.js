@@ -1,9 +1,15 @@
 (function () {
     const list = document.getElementById('ordersList');
     const filters = document.querySelectorAll('.order-filter');
+    const pager = document.getElementById('ordersPager');
     const currentAttendant = list?.dataset.currentAttendant;
     let orders = [];
     let selectedStage = '';
+    const pageSize = 20;
+    let offset = 0;
+    let loading = false;
+    let hasMore = true;
+    let requestId = 0;
 
     function money(value) {
         return `KES ${Number(value).toLocaleString('en-KE', {minimumFractionDigits: 2})}`;
@@ -22,6 +28,7 @@
             }
             const dialog = document.createElement('dialog');
             dialog.className = 'action-dialog payment-entry-dialog';
+            dialog.tabIndex = -1;
             dialog.innerHTML = `
                 <form method="dialog" class="payment-dialog-card">
                     <div class="payment-dialog-head">
@@ -88,7 +95,6 @@
                 const amount = Number(amountInput.value);
                 if (!Number.isFinite(amount) || amount < 0) {
                     updateDifference();
-                    amountInput.focus();
                     return;
                 }
                 finish({amount: amount.toFixed(2), note: noteInput.value.trim() || null});
@@ -96,14 +102,13 @@
             document.body.appendChild(dialog);
             window.setDialogScrollLock?.(true);
             dialog.showModal();
-            amountInput.focus();
-            amountInput.select();
+            dialog.focus();
         });
     }
     function render() {
         const visible = selectedStage ? orders.filter(order => order.stage === selectedStage) : orders;
         if (!visible.length) {
-            list.innerHTML = '<div class="orders-empty"><i class="fas fa-receipt"></i><p>No orders in this view.</p><a href="/orders/create">Place an order</a></div>';
+            list.innerHTML = '<div class="orders-empty app-empty"><span class="app-empty-icon"><i class="fas fa-receipt"></i></span><strong>No orders in this view</strong><p>Orders matching this status will appear here.</p><a class="app-empty-action" href="/orders/create"><i class="fas fa-plus"></i> Create order</a></div>';
             return;
         }
         list.innerHTML = visible.map(order => {
@@ -113,7 +118,7 @@
             const next = order.stage === 'placed' ? 'paid' : order.stage === 'paid' ? 'shipped' : '';
             const action = next === 'paid' ? 'Record Payment' : next === 'shipped' ? 'Check Out Goods' : '';
             const lines = order.lines.map(line =>
-                `<li><span>${escapeHtml(line.item_name)} · ${line.quantity} ${escapeHtml(line.unit)}</span><strong>${money(line.total_cost)}</strong></li>`
+                `<li><span class="order-line-copy"><strong>${escapeHtml(line.item_name)}</strong><small>${line.quantity} ${escapeHtml(line.unit)} · ${money(line.price_at_order)} each</small></span><strong class="order-line-total">${money(line.total_cost)}</strong></li>`
             ).join('');
             const stageStrip = next ? `<div class="order-stage-strip">
                 <span class="stage-dot"></span>
@@ -126,32 +131,79 @@
                 ? `${money(order.total)} order total${Math.abs(adjustment) >= .005 ? ` · ${adjustment < 0 ? 'Discount' : 'Tip'} ${money(Math.abs(adjustment))}` : ''}`
                 : '';
             return `<article class="order-card${next ? ' order-in-progress' : ''}" data-id="${order.uuid}">
-                <div class="order-card-head"><div><small>${order.uuid.slice(0, 8).toUpperCase()}</small><h3>${escapeHtml(order.customer_name)}</h3><p>${new Date(order.created_at).toLocaleString()}</p></div><span class="status-badge ${order.stage}">${order.stage}</span></div>
+                <div class="order-card-head"><div class="order-customer-avatar" aria-hidden="true">${escapeHtml(order.customer_name.trim().charAt(0).toUpperCase() || 'O')}</div><div class="order-card-identity"><span class="order-reference">Order ${order.uuid.slice(0, 8).toUpperCase()}</span><h3>${escapeHtml(order.customer_name)}</h3><p>${new Date(order.created_at).toLocaleString()}</p></div><span class="status-badge ${order.stage}">${order.stage}</span></div>
                 ${stageStrip}
-                <ul class="order-card-lines">${lines}</ul>
+                <div class="order-items-head"><span>Order items</span><strong>${order.lines.length} ${order.lines.length === 1 ? 'item' : 'items'}</strong></div><ul class="order-card-lines">${lines}</ul>
                 <div class="order-card-foot"><div><span>${paid ? 'Payment recorded' : 'Order total'}</span><strong>${money(paid ? recordedPayment : order.total)}</strong>${paymentContext ? `<small>${paymentContext}</small>` : ''}<small class="record-owner">Created by <strong>${escapeHtml(creator)}</strong></small></div>${next ? `<button class="btn-primary stage-action ${next === 'shipped' ? 'elevated-action' : ''}" data-stage="${next}">${action}</button>` : ''}</div>
-                <div class="order-receipt-bar"><a class="receipt-button" href="/orders/${order.uuid}/receipt"><span class="receipt-button-icon"><i class="fas fa-receipt"></i></span><span class="receipt-button-copy"><strong>View receipt</strong><small>Print or save PDF</small></span><i class="fas fa-arrow-right receipt-button-arrow"></i></a></div>
+                <div class="order-receipt-bar"><div class="order-document-links"><a class="receipt-button" href="/orders/${order.uuid}/receipt"><span class="receipt-button-icon"><i class="fas fa-receipt"></i></span><span class="receipt-button-copy"><strong>Receipt</strong><small>Print or save</small></span></a><a class="order-details-link" href="/orders/${order.uuid}/details"><i class="fas fa-file"></i><span>Details</span></a></div>${list.dataset.role === 'admin' ? `<button class="delete-order" aria-label="Move order ${order.uuid.slice(0, 8)} to Trash" title="Move to Trash"><i class="fas fa-trash"></i></button>` : ''}</div>
             </article>`;
         }).join('');
     }
-    async function load() {
+    function pagerState(state) {
+        if (!pager) return;
+        pager.className = `list-pagination-status${state === 'end' ? ' is-end' : ''}`;
+        pager.innerHTML = state === 'loading'
+            ? '<span class="ui-spinner"></span><span>Loading more orders…</span>'
+            : state === 'end' ? '<span>End of orders</span>' : '';
+    }
+    async function load(reset = false) {
+        if (reset) {
+            orders = [];
+            offset = 0;
+            hasMore = true;
+            requestId += 1;
+            loading = false;
+        }
+        if (loading || !hasMore) return;
+        const activeRequest = requestId;
+        loading = true;
+        if (offset > 0) pagerState('loading');
         try {
-            const response = await fetch('/api/v1/orders?limit=100');
-            if (response.status === 401) return window.location.href = '/';
+            const stage = selectedStage ? `&stage=${encodeURIComponent(selectedStage)}` : '';
+            const response = await fetch(`/api/v1/orders?limit=${pageSize}&offset=${offset}${stage}`);
+            if (response.status === 401) { hasMore = false; return window.location.href = '/'; }
             if (!response.ok) throw new Error();
-            orders = await response.json();
+            const page = await response.json();
+            if (activeRequest !== requestId) return;
+            orders.push(...page);
+            offset += page.length;
+            hasMore = page.length === pageSize;
             render();
+            pagerState(hasMore ? '' : 'end');
         } catch (_) {
-            list.innerHTML = '<div class="orders-empty error"><i class="fas fa-circle-exclamation"></i><p>Orders could not be loaded.</p></div>';
+            hasMore = false;
+            if (!offset) list.innerHTML = '<div class="orders-empty app-empty error"><span class="app-empty-icon"><i class="fas fa-circle-exclamation"></i></span><strong>Orders could not be loaded</strong><p>Check your connection, then refresh the page.</p></div>';
+            pagerState('');
+        } finally {
+            if (activeRequest === requestId) {
+                loading = false;
+                if (hasMore && pager?.getBoundingClientRect().top < window.innerHeight + 240) setTimeout(() => load(false), 0);
+            }
         }
     }
     filters.forEach(button => button.addEventListener('click', function () {
         filters.forEach(item => item.classList.remove('active'));
         this.classList.add('active');
         selectedStage = this.dataset.stage;
-        render();
+        load(true);
     }));
     list.addEventListener('click', async function (event) {
+        const deleteButton = event.target.closest('.delete-order');
+        if (deleteButton) {
+            const card = deleteButton.closest('.order-card');
+            const confirmed = await window.appConfirm({title:'Move order to Trash?', message:'Enter your administrator password to continue.', confirmLabel:'Move to Trash', tone:'danger', requirePassword:true});
+            if (!confirmed) return;
+            const response = await fetch(`/api/v1/orders/${card.dataset.id}`, {method:'DELETE'});
+            if (response.ok) {
+                orders = orders.filter(item => item.uuid !== card.dataset.id);
+                load(true);
+                window.showToast?.('Order moved to Trash.', 'success');
+            } else {
+                const data = await response.json();
+                window.showToast?.(data.detail || 'Order could not be deleted.', 'error');
+            }
+            return;
+        }
         const button = event.target.closest('.stage-action');
         if (!button) return;
         const card = button.closest('.order-card');
@@ -195,11 +247,15 @@
                 data.stage === 'paid' ? 'Payment recorded.' : 'Goods checked out and stock updated.',
                 'success'
             );
-            render();
+            load(true);
         } catch (_) {
             window.showToast?.('Network error. Please try again.', 'error');
             button.disabled = false;
         }
     });
-    load();
+    const observer = new IntersectionObserver(entries => {
+        if (entries[0]?.isIntersecting) load(false);
+    }, {rootMargin: '240px 0px'});
+    if (pager) observer.observe(pager);
+    load(true);
 })();

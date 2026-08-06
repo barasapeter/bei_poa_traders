@@ -354,8 +354,10 @@
 
         const payload = {};
 
-        if (name && name !== '') payload.name = name;
-        if (idNumber && idNumber !== '') payload.id_number = idNumber;
+        const originalName = (nameInput.dataset.originalValue || '').trim();
+        const originalIdNumber = (idInput.dataset.originalValue || '').trim();
+        if (name && name !== originalName) payload.name = name;
+        if (idNumber && idNumber !== originalIdNumber) payload.id_number = idNumber;
         if (password) payload.password = password;
 
         const properties = {};
@@ -410,7 +412,7 @@
         }
 
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        submitBtn.innerHTML = '<span class="ui-spinner"></span><span>Updating…</span>';
 
         try {
             console.log('Sending payload:', payload);

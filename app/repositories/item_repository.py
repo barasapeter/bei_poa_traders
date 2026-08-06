@@ -14,7 +14,7 @@ class ItemRepository:
     async def get(self, item_id: UUID, *, for_update: bool = False) -> Item | None:
         statement = (
             select(Item)
-            .where(Item.uuid == item_id)
+            .where(Item.uuid == item_id, ~Item.properties.has_key("deleted_at"))  # noqa: E711
             .options(selectinload(Item.attendant))
         )
         if for_update:
@@ -34,31 +34,43 @@ class ItemRepository:
             select(Item).where(
                 Item.shop_uuid == shop_id,
                 Item.name.ilike(name),
+                ~Item.properties.has_key("deleted_at"),  # noqa: E711
             )
         )
         return result.scalar_one_or_none()
 
-    async def list_by_shop(self, shop_id: UUID) -> list[Item]:
+    async def list_by_shop(
+        self, shop_id: UUID, *, limit: int = 100, offset: int = 0
+    ) -> list[Item]:
         result = await self.session.execute(
             select(Item)
-            .where(Item.shop_uuid == shop_id)
+            .where(Item.shop_uuid == shop_id, ~Item.properties.has_key("deleted_at"))  # noqa: E711
             .options(selectinload(Item.attendant))
             .order_by(Item.name)
+            .limit(limit)
+            .offset(offset)
         )
         return list(result.scalars())
 
     async def list_by_shops(
-        self, shop_ids: list[UUID], *, search: str | None = None
+        self,
+        shop_ids: list[UUID],
+        *,
+        search: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
     ) -> list[Item]:
         statement = (
             select(Item)
-            .where(Item.shop_uuid.in_(shop_ids))
+            .where(Item.shop_uuid.in_(shop_ids), ~Item.properties.has_key("deleted_at"))  # noqa: E711
             .options(selectinload(Item.attendant))
         )
         if search:
             statement = statement.where(Item.name.ilike(f"%{search.strip()}%"))
         result = await self.session.execute(
             statement.order_by(Item.name, Item.created_at.desc())
+            .limit(limit)
+            .offset(offset)
         )
         return list(result.scalars())
 
@@ -67,5 +79,23 @@ class ItemRepository:
         return await self.get(item.uuid)  # type: ignore[return-value]
 
     async def delete(self, item: Item) -> None:
+        await self.session.commit()
+
+    async def get_deleted(self, item_id: UUID) -> Item | None:
+        result = await self.session.execute(
+            select(Item).where(Item.uuid == item_id, Item.properties.has_key("deleted_at"))  # noqa: E711
+        )
+        return result.scalar_one_or_none()
+
+    async def list_deleted(self, shop_ids: list[UUID] | None = None) -> list[Item]:
+        statement = select(Item).where(Item.properties.has_key("deleted_at"))  # noqa: E711
+        if shop_ids is not None:
+            statement = statement.where(Item.shop_uuid.in_(shop_ids))
+        result = await self.session.execute(
+            statement.order_by(Item.updated_at.desc())
+        )
+        return list(result.scalars())
+
+    async def permanently_delete(self, item: Item) -> None:
         await self.session.delete(item)
         await self.session.commit()

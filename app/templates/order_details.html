@@ -1,17 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Order details · {{ order.uuid }}</title><link rel="stylesheet" href="/static/styles/order_receipt.css" /></head>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order details · {{ order.uuid }}</title>
+    <link rel="stylesheet" href="/static/styles/order_receipt.css" />
+</head>
 <body class="details-page">
-<nav class="receipt-toolbar"><a class="toolbar-button" href="/orders/{{ order.uuid }}/receipt">View receipt</a></nav>
 <main class="details-shell">
-    <header class="details-hero"><div><small>VERIFIED ORDER RECORD</small><h1>{{ order.customer_name }}</h1><p>{{ order.uuid }}</p></div><span class="receipt-status">{{ order.stage.value|upper }}</span></header>
-    <section class="detail-grid">
-        <article><h2>Order</h2><dl><div><dt>Status</dt><dd>{{ order.status|title }}</dd></div><div><dt>Stage</dt><dd>{{ order.stage.value|title }}</dd></div><div><dt>Created</dt><dd>{{ order.created_at.strftime('%d %b %Y, %H:%M:%S %Z') }}</dd></div><div><dt>Last updated</dt><dd>{{ order.updated_at.strftime('%d %b %Y, %H:%M:%S %Z') }}</dd></div><div><dt>Total</dt><dd>KES {{ "{:,.2f}".format(order.total) }}</dd></div></dl></article>
-        <article><h2>Customer</h2><dl><div><dt>Name</dt><dd>{{ order.customer_name }}</dd></div><div><dt>Business</dt><dd>{{ order.customer_business_name or '—' }}</dd></div><div><dt>ID number</dt><dd>{{ order.customer_id_number or '—' }}</dd></div><div><dt>Location</dt><dd>{{ order.customer_location or '—' }}</dd></div><div><dt>Customer ID</dt><dd>{{ order.customer_uuid }}</dd></div></dl></article>
-        <article><h2>Shop</h2><dl><div><dt>Name</dt><dd>{{ order.shop_name }}</dd></div><div><dt>Location</dt><dd>{{ order.shop_location or '—' }}</dd></div><div><dt>Shop ID</dt><dd>{{ order.shop_uuid }}</dd></div></dl></article>
-        <article><h2>Attendant</h2><dl><div><dt>Name</dt><dd>{{ order.attendant_name }}</dd></div><div><dt>Role</dt><dd>{{ order.attendant_role|title }}</dd></div><div><dt>Attendant ID</dt><dd>{{ order.attendant_uuid }}</dd></div></dl></article>
-    </section>
-    <section class="details-card"><h2>Line items</h2><table><thead><tr><th>Product</th><th>Product ID</th><th>Quantity</th><th>Price</th><th>Total</th></tr></thead><tbody>{% for line in order.lines %}<tr><td><strong>{{ line.item_name }}</strong><small>{{ line.item_description or '—' }}</small></td><td class="mono">{{ line.item_uuid }}</td><td>{{ line.quantity }} {{ line.unit }}</td><td>KES {{ "{:,.2f}".format(line.price_at_order) }}</td><td>KES {{ "{:,.2f}".format(line.total_cost) }}</td></tr>{% endfor %}</tbody></table></section>
-    <section class="detail-grid metadata"><article><h2>Order metadata</h2><pre>{{ order.properties|tojson(indent=2) }}</pre></article><article><h2>Customer metadata</h2><pre>{{ order.customer_properties|tojson(indent=2) }}</pre></article><article><h2>Shop metadata</h2><pre>{{ order.shop_properties|tojson(indent=2) }}</pre></article><article><h2>Product metadata</h2>{% for line in order.lines %}<h3>{{ line.item_name }}</h3><pre>{{ line.item_properties|tojson(indent=2) }}</pre>{% endfor %}</article></section>
+    <article class="details-document">
+        <header class="details-hero">
+            <div><small>Verified order record</small><h1>{{ order.customer_name }}</h1><p>Order {{ order.uuid|string|truncate(13, true, '')|upper }}</p></div>
+            <div class="details-hero-meta"><span class="receipt-status {{ order.stage.value }}">{{ order.stage.value|upper }}</span><small>{{ order.created_at.strftime('%d %b %Y · %H:%M') }}</small></div>
+        </header>
+
+        <section class="detail-grid">
+            <article><div class="detail-heading"><span>01</span><h2>Order</h2></div><dl><div><dt>Status</dt><dd>{{ order.status|title }}</dd></div><div><dt>Stage</dt><dd>{{ order.stage.value|title }}</dd></div><div><dt>Created</dt><dd>{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</dd></div><div><dt>Last updated</dt><dd>{{ order.updated_at.strftime('%d %b %Y, %H:%M') }}</dd></div><div><dt>Total</dt><dd><strong>KES {{ "{:,.2f}".format(order.total) }}</strong></dd></div></dl></article>
+            <article><div class="detail-heading"><span>02</span><h2>Customer</h2></div><dl><div><dt>Name</dt><dd>{{ order.customer_name }}</dd></div><div><dt>Business</dt><dd>{{ order.customer_business_name or 'Individual customer' }}</dd></div><div><dt>ID number</dt><dd>{{ order.customer_id_number or 'Not provided' }}</dd></div><div><dt>Location</dt><dd>{{ order.customer_location or 'Not provided' }}</dd></div>{% set contacts = order.customer_properties.get('contacts') or {} %}{% if contacts.get('main_phone') %}<div><dt>Phone</dt><dd>{{ contacts.get('main_phone') }}</dd></div>{% endif %}</dl></article>
+            <article><div class="detail-heading"><span>03</span><h2>Shop</h2></div><dl><div><dt>Name</dt><dd>{{ order.shop_name }}</dd></div><div><dt>Location</dt><dd>{{ order.shop_location or 'Not provided' }}</dd></div></dl></article>
+            <article><div class="detail-heading"><span>04</span><h2>Attendant</h2></div><dl><div><dt>Name</dt><dd>{{ order.attendant_name }}</dd></div><div><dt>Role</dt><dd>{{ order.attendant_role|title }}</dd></div></dl></article>
+        </section>
+
+        <section class="details-card line-items-card"><div class="document-section-head"><small>Purchase details</small><h2>Line items</h2></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Total</th></tr></thead><tbody>{% for line in order.lines %}<tr><td><strong>{{ line.item_name }}</strong><small>{{ line.item_description or line.unit }}</small></td><td>{{ line.quantity }} {{ line.unit }}</td><td>KES {{ "{:,.2f}".format(line.price_at_order) }}</td><td>KES {{ "{:,.2f}".format(line.total_cost) }}</td></tr>{% endfor %}</tbody></table></div></section>
+
+        <section class="details-card order-context"><div class="document-section-head"><small>Additional context</small><h2>Notes and payment</h2></div><div class="context-grid"><div><small>Order notes</small><p>{{ order.properties.get('notes') or 'No additional notes were recorded.' }}</p></div><div><small>Payment</small><p>{% if order.properties.get('recorded_payment_amount') %}KES {{ "{:,.2f}".format(order.properties.get('recorded_payment_amount')|float) }} recorded{% else %}Payment has not been recorded.{% endif %}{% if order.properties.get('payment_note') %}<br />{{ order.properties.get('payment_note') }}{% endif %}</p></div><div><small>Payment time</small><p>{{ order.properties.get('paid_at')|replace('T', ' ')|truncate(19, true, '') if order.properties.get('paid_at') else 'Not yet paid' }}</p></div><div><small>Checkout time</small><p>{{ order.properties.get('shipped_at')|replace('T', ' ')|truncate(19, true, '') if order.properties.get('shipped_at') else 'Not yet checked out' }}</p></div></div></section>
+
+        <div class="document-reference"><span>Permanent order reference</span><code>{{ order.uuid }}</code></div>
+        <div class="document-actions"><a class="document-button secondary" href="/orders">Back to orders</a><a class="document-button primary" href="/orders/{{ order.uuid }}/receipt">View receipt</a></div>
+    </article>
 </main>
-</body></html>
+</body>
+</html>

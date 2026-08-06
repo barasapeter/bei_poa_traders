@@ -28,15 +28,15 @@ class DashboardRepository:
             }
 
         product_count = await self.session.scalar(
-            select(func.count(Item.uuid)).where(Item.shop_uuid.in_(shop_ids))
+            select(func.count(Item.uuid)).where(Item.shop_uuid.in_(shop_ids), ~Item.properties.has_key("deleted_at"))  # noqa: E711
         )
         customer_count = await self.session.scalar(
             select(func.count(Customer.uuid)).where(
-                Customer.business_id.in_(shop_ids)
+                Customer.business_id.in_(shop_ids), ~Customer.properties.has_key("deleted_at")  # noqa: E711
             )
         )
         order_scope = select(Order.uuid).join(Customer).where(
-            Customer.business_id.in_(shop_ids)
+            Customer.business_id.in_(shop_ids), ~Order.properties.has_key("deleted_at")  # noqa: E711
         )
         order_count = await self.session.scalar(
             select(func.count()).select_from(order_scope.subquery())
@@ -61,12 +61,14 @@ class DashboardRepository:
             .where(
                 Customer.business_id.in_(shop_ids),
                 Order.stage.in_([OrderStage.PAID, OrderStage.SHIPPED]),
+                ~Order.properties.has_key("deleted_at"),  # noqa: E711
             )
         )
         cashier_count = await self.session.scalar(
             select(func.count(Attendant.uuid)).where(
                 Attendant.role == AttendantRole.CASHIER,
                 Attendant.properties["created_by"].astext == str(owner_id),
+                ~Attendant.properties.has_key("deleted_at"),  # noqa: E711
             )
         )
 
@@ -84,7 +86,7 @@ class DashboardRepository:
             .join(Customer, Order.customer_uuid == Customer.uuid)
             .join(Attendant, Order.attendant_uuid == Attendant.uuid)
             .outerjoin(basket_totals, basket_totals.c.order_uuid == Order.uuid)
-            .where(Customer.business_id.in_(shop_ids))
+            .where(Customer.business_id.in_(shop_ids), ~Order.properties.has_key("deleted_at"))  # noqa: E711
             .order_by(Order.created_at.desc())
             .limit(5)
         )
@@ -92,7 +94,7 @@ class DashboardRepository:
 
         low_stock_result = await self.session.execute(
             select(Item)
-            .where(Item.shop_uuid.in_(shop_ids), Item.stock <= 10)
+            .where(Item.shop_uuid.in_(shop_ids), Item.stock <= 10, ~Item.properties.has_key("deleted_at"))  # noqa: E711
             .order_by(Item.stock.asc(), Item.name)
             .limit(5)
         )
