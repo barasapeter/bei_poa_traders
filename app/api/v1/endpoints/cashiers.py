@@ -10,6 +10,7 @@ from app.services.cashier_service import CashierService
 router = APIRouter()
 
 
+
 async def authenticated_administrator(
     request: Request,
     service: AttendantService = Depends(get_attendant_service),
