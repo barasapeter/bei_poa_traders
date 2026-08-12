@@ -14,6 +14,7 @@ dependencies = [
     "email-validator==2.2.0",
     "fastapi[standard]==0.115.12",
     "greenlet==3.2.3",
+    "gunicorn>=23.0.0",
     "itsdangerous==2.2.0",
     "jinja2==3.1.6",
     "pydantic-settings==2.10.0",
@@ -28,6 +29,10 @@ dev = [
     "httpx==0.28.1",
     "pytest==8.3.5",
 ]
+
+[project.scripts]
+gunicorn = "gunicorn:main"
+uvicorn = "uvicorn:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]
