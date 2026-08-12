@@ -19,7 +19,7 @@ dependencies = [
     "pydantic-settings==2.10.0",
     "qrcode==8.2",
     "pwdlib[argon2]==0.3.0",
-    "sqlalchemy[asyncio]==2.0.38",
+    "sqlalchemy[asyncio]==2.0.52",
     "uvicorn[standard]==0.34.2",
 ]
 
