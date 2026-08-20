@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from app.core.timezone import now_eat
 from decimal import Decimal
 from uuid import UUID
 
@@ -113,7 +113,7 @@ class OrderService:
         if attendant.role != AttendantRole.ADMIN:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only administrators can delete orders.")
         order = await self._get_accessible_order(order_id, attendant=attendant)
-        order.properties["deleted_at"] = datetime.now(UTC).isoformat()
+        order.properties["deleted_at"] = now_eat().isoformat()
         order.properties["deleted_by"] = str(attendant.uuid)
         await self.order_repository.commit(order)
 
@@ -156,7 +156,7 @@ class OrderService:
                 Decimal("0.01")
             )
             order.status = "paid"
-            order.properties["paid_at"] = datetime.now(UTC).isoformat()
+            order.properties["paid_at"] = now_eat().isoformat()
             order.properties["paid_by_attendant"] = str(attendant.uuid)
             order.properties["calculated_total"] = str(calculated_total)
             order.properties["recorded_payment_amount"] = str(payment_amount)
@@ -183,7 +183,7 @@ class OrderService:
             for item, quantity in locked_items:
                 item.stock -= quantity
             order.status = "completed"
-            order.properties["shipped_at"] = datetime.now(UTC).isoformat()
+            order.properties["shipped_at"] = now_eat().isoformat()
             order.properties["shipped_by_attendant"] = str(attendant.uuid)
 
         order.stage = stage

@@ -1,9 +1,10 @@
 import secrets
 import string
-from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import HTTPException, status
+
+from app.core.timezone import now_eat
 
 from app.core.exceptions import NotFoundError
 from app.core.security import hash_password
@@ -101,7 +102,7 @@ class CashierService:
         cashier.properties["status_before_deleted"] = cashier.properties.get(
             "account", "active"
         )
-        cashier.properties["deleted_at"] = datetime.now(UTC).isoformat()
+        cashier.properties["deleted_at"] = now_eat().isoformat()
         cashier.properties["deleted_by"] = str(administrator.uuid)
         cashier.properties["account"] = "disabled"
         await self.attendant_repository.delete(cashier)

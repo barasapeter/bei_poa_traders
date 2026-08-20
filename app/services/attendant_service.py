@@ -2,7 +2,7 @@
 import base64
 import os
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from uuid import UUID
 
@@ -10,6 +10,7 @@ from fastapi import HTTPException, Request, status
 
 from app.core.exceptions import ConflictError, NotFoundError
 from app.core.security import hash_password, verify_password
+from app.core.timezone import EAST_AFRICA_TIMEZONE, now_eat
 from app.models.attendant import Attendant
 from app.repositories.attendant_repository import AttendantRepository
 from app.schemas.attendant import AttendantCreate, AttendantUpdate
@@ -214,7 +215,7 @@ class AttendantService:
                 detail="The password is incorrect.",
             )
         request.session["elevated_until"] = (
-            datetime.now(UTC) + timedelta(minutes=ELEVATION_EXPIRY_MINUTES)
+            now_eat() + timedelta(minutes=ELEVATION_EXPIRY_MINUTES)
         ).isoformat()
 
     def require_elevated_session(self, *, request: Request) -> None:
@@ -222,10 +223,10 @@ class AttendantService:
         try:
             expiry = datetime.fromisoformat(str(elevated_until))
         except (TypeError, ValueError):
-            expiry = datetime.min.replace(tzinfo=UTC)
+            expiry = datetime.min.replace(tzinfo=EAST_AFRICA_TIMEZONE)
         if expiry.tzinfo is None:
-            expiry = expiry.replace(tzinfo=UTC)
-        if datetime.now(UTC) >= expiry:
+            expiry = expiry.replace(tzinfo=EAST_AFRICA_TIMEZONE)
+        if now_eat() >= expiry:
             request.session.pop("elevated_until", None)
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -244,9 +245,9 @@ class AttendantService:
             return True
 
         if expiry_datetime.tzinfo is None:
-            expiry_datetime = expiry_datetime.replace(tzinfo=UTC)
+            expiry_datetime = expiry_datetime.replace(tzinfo=EAST_AFRICA_TIMEZONE)
 
-        return datetime.now(UTC) >= expiry_datetime
+        return now_eat() >= expiry_datetime
 
     def _validate_session(self, request: Request) -> str:
         attendant_id = request.session.get("attendant_id")
@@ -273,7 +274,7 @@ class AttendantService:
         request.session["expires_at"] = self._generate_session_expiry()
 
     def _generate_session_expiry(self) -> str:
-        expires_at = datetime.now(UTC) + timedelta(minutes=SESSION_EXPIRY_MINUTES)
+        expires_at = now_eat() + timedelta(minutes=SESSION_EXPIRY_MINUTES)
 
         return expires_at.isoformat()
 

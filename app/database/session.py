@@ -13,6 +13,7 @@ engine = create_async_engine(
     pool_timeout=settings.postgres_pool_timeout,
     pool_recycle=settings.postgres_pool_recycle,
     pool_pre_ping=True,
+    connect_args={"server_settings": {"timezone": "Africa/Nairobi"}},
 )
 
 AsyncSessionLocal = async_sessionmaker(

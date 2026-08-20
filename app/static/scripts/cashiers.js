@@ -58,7 +58,7 @@
                 detail('Other phone', 'phone', cashier.other_phone)
             ].join('');
             const added = cashier.created_at
-                ? `<span class="cashier-added">Added ${new Date(cashier.created_at).toLocaleDateString()}</span>`
+                ? `<span class="cashier-added">Added ${new Date(cashier.created_at).toLocaleDateString('en-KE', {timeZone: 'Africa/Nairobi'})}</span>`
                 : '';
             const credentials = cashier.status === 'inactive' && cashier.temporary_password
                 ? `<div class="cashier-credentials">

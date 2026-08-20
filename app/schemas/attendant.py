@@ -1,11 +1,11 @@
 # app/schemas/attendant.py
-from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from app.models.attendant import AttendantRole
+from app.schemas.types import EastAfricaDateTime
 
 
 class AttendantBase(BaseModel):
@@ -39,8 +39,8 @@ class AttendantRead(AttendantBase):
     model_config = ConfigDict(from_attributes=True)
 
     uuid: UUID
-    created_at: datetime
-    updated_at: datetime
+    created_at: EastAfricaDateTime
+    updated_at: EastAfricaDateTime
 
 
 class AttendantLogin(BaseModel):
@@ -67,8 +67,8 @@ class CashierRead(BaseModel):
     main_phone: str | None = None
     other_phone: str | None = None
     temporary_password: str | None = None
-    created_at: datetime
-    updated_at: datetime
+    created_at: EastAfricaDateTime
+    updated_at: EastAfricaDateTime
 
 
 class CashierStatusUpdate(BaseModel):

@@ -10,7 +10,7 @@
 <main class="receipt-paper">
     <header class="receipt-header">
         <div class="brand"><span>BP</span><div><h1>{{ order.shop_name }}</h1><p>{{ order.shop_location or 'Bei Poa Traders' }}</p></div></div>
-        <div class="receipt-title"><small>Official receipt</small><strong>{{ order.uuid|string|truncate(13, true, '')|upper }}</strong><span>{{ order.created_at.strftime('%d %b %Y · %H:%M') }}</span></div>
+        <div class="receipt-title"><small>Official receipt</small><strong>{{ order.uuid|string|truncate(13, true, '')|upper }}</strong><span>{{ (order.created_at|eat).strftime('%d %b %Y · %H:%M') }} EAT</span></div>
     </header>
 
     <section class="receipt-meta">

@@ -1,8 +1,9 @@
-from datetime import datetime
 from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.schemas.types import EastAfricaDateTime
 
 
 class ShopBase(BaseModel):
@@ -34,5 +35,5 @@ class ShopRead(ShopBase):
 
     uuid: UUID
     owner_uuid: UUID
-    created_at: datetime
-    updated_at: datetime
+    created_at: EastAfricaDateTime
+    updated_at: EastAfricaDateTime

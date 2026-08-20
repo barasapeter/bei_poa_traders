@@ -18,7 +18,7 @@
     function formatDate(value) {
         if (!value) return 'Unknown date';
         const date = new Date(value);
-        return Number.isNaN(date.getTime()) ? 'Unknown date' : date.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'});
+        return Number.isNaN(date.getTime()) ? 'Unknown date' : date.toLocaleString('en-KE', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Nairobi'});
     }
 
     function info(icon, label, value, className = '') {

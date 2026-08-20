@@ -33,7 +33,7 @@
             {% for shop in shops %}
             <article class="shop-card" data-id="{{ shop.uuid }}">
                 <div class="shop-icon"><i class="fas fa-store"></i></div>
-                <div class="shop-details"><h3>{{ shop.name }}</h3><p><i class="fas fa-location-dot"></i> {{ shop.location or "Location not specified" }}</p><small>Created {{ shop.created_at.strftime("%d %b %Y") }}</small></div>
+                <div class="shop-details"><h3>{{ shop.name }}</h3><p><i class="fas fa-location-dot"></i> {{ shop.location or "Location not specified" }}</p><small>Created {{ (shop.created_at|eat).strftime("%d %b %Y") }}</small></div>
                 {% if role == 'admin' %}<button class="shop-delete" aria-label="Delete {{ shop.name }}"><i class="fas fa-trash"></i></button>{% endif %}
             </article>
             {% else %}

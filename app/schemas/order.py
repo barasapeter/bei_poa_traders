@@ -1,4 +1,3 @@
-from datetime import datetime
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -6,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field, field_validator
 
 from app.models.order import OrderStage
+from app.schemas.types import EastAfricaDateTime
 
 
 class OrderLineCreate(BaseModel):
@@ -66,5 +66,5 @@ class OrderRead(BaseModel):
     total: Decimal
     lines: list[OrderLineRead]
     properties: dict[str, Any]
-    created_at: datetime
-    updated_at: datetime
+    created_at: EastAfricaDateTime
+    updated_at: EastAfricaDateTime

@@ -51,7 +51,7 @@
                         </div>
                         {% else %}
                         <input id="orderShop" type="hidden" value="{{ shops[0].uuid }}" />
-                        <div class="context-chip"><i class="fas fa-store"></i><span><small>Shop</small><strong>{{ shops[0].name }}</strong></span></div>
+                        <div class="context-chip" style="display: none;"><i class="fas fa-store"></i><span><small>Shop</small><strong>{{ shops[0].name }}</strong></span></div>
                         {% endif %}
                         <div class="field-group customer-field">
                             <div class="field-label-row"><label for="orderCustomer">Customer <span>*</span></label><a href="/customers/create"><i class="fas fa-user-plus"></i> New customer</a></div>

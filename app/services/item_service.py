@@ -1,8 +1,9 @@
 from uuid import UUID
-from datetime import UTC, datetime
+
 from fastapi import HTTPException, status
 
 from app.core.exceptions import ConflictError, NotFoundError
+from app.core.timezone import now_eat
 from app.models.attendant import Attendant, AttendantRole
 from app.models.item import Item
 from app.repositories.item_repository import ItemRepository
@@ -99,6 +100,6 @@ class ItemService:
         if attendant.role != AttendantRole.ADMIN:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only administrators can delete products.")
         item = await self.get_item(item_id, attendant=attendant)
-        item.properties["deleted_at"] = datetime.now(UTC).isoformat()
+        item.properties["deleted_at"] = now_eat().isoformat()
         item.properties["deleted_by"] = str(attendant.uuid)
         await self.item_repository.delete(item)
