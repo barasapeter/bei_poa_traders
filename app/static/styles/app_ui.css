@@ -1182,6 +1182,27 @@ input:not([type="hidden"]):not([type="file"]), textarea { font-size: 14px; }
     .kpi-grid.has-admin .kpi-card:last-child { grid-column: 1 / -1; width: 100%; }
 }
 
+/* Comfortable density: larger type, controls, and consistent breathing room. */
+body { font-size: 16px; line-height: 1.6; }
+.main { padding: 32px clamp(24px, 3vw, 48px) 64px; }
+.top-bar { margin-bottom: 28px; }
+.sidebar { padding: 24px 18px 20px; }
+.sidebar-nav { gap: 7px; }
+.sidebar-nav a { min-height: 48px; padding: 11px 13px; font-size: 14px; }
+.nav-section-label { margin: 18px 12px 8px; font-size: 12px; }
+.btn-primary, .btn-secondary, .login-btn { min-height: 48px; padding: 12px 18px; font-size: 14px; }
+input:not([type="hidden"]):not([type="file"]), textarea, .modern-select-trigger { min-height: 48px; font-size: 15px; }
+.kpi-grid, .dashboard-grid, .content-grid { gap: 20px; }
+.kpi-card { min-height: 130px; padding: 22px; }
+.card, .order-form-card { padding: 22px; }
+.card-header { margin-bottom: 18px; }
+.order-item, .stock-item, .customer-row { min-height: 72px; padding-block: 14px; }
+
+@media (max-width: 600px) {
+    .main { padding: 20px 16px 48px; }
+    .top-bar { margin-bottom: 22px; }
+}
+
 /* A deep-linked record remains easy to spot after its list has loaded. */
 body .record-focus-highlight {
     border: 2px solid #315bea !important;

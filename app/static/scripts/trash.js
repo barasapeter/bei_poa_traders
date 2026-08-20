@@ -2,6 +2,7 @@
     const root = document.getElementById('trashList');
     const count = document.getElementById('trashCount');
     const pager = document.getElementById('trashPager');
+    const clearButton = document.getElementById('clearTrash');
     const pageSize = 20;
     let offset = 0;
     let loading = false;
@@ -23,7 +24,7 @@
 
     function info(icon, label, value, className = '') {
         if (value === null || value === undefined || value === '') return '';
-        return `<div class="trash-info ${className}"><span class="trash-info-icon"><i class="fas fa-${icon}"></i></span><span><small>${label}</small><strong>${escapeHtml(value)}</strong></span></div>`;
+        return `<div class="trash-info ${className}"><span class="trash-info-icon"><i class="fas fa-${icon}"></i></span><span class="trash-info-copy"><small>${label}</small><strong>${escapeHtml(value)}</strong></span></div>`;
     }
 
     function recordDetails(record) {
@@ -89,6 +90,7 @@
             if (activeRequest !== requestId) return;
             if (!records.length && !offset) {
                 count.textContent = '0 records';
+                if (clearButton) clearButton.disabled = true;
                 state('trash', 'Trash is empty', 'Deleted products, orders, customers, and cashiers will appear here.');
                 pagerState('end');
                 return;
@@ -96,24 +98,34 @@
             const markup = records.map(record => {
                 const summary = recordDetails(record);
                 return `<article class="trash-record type-${record.type}">
-                    <div class="trash-record-main">
-                    <span class="trash-record-icon"><i class="fas fa-${typeIcons[record.type] || 'file'}"></i></span>
-                    <div class="trash-record-copy">
-                        <div class="trash-record-title"><span class="trash-type">${typeLabels[record.type] || escapeHtml(record.type)}</span><strong>${escapeHtml(record.name)}</strong></div>
-                        <p>${escapeHtml(summary.description)}</p>
-                    </div>
-                    </div>
-                    <div class="trash-record-details">${summary.items.filter(Boolean).join('')}</div>
-                    <div class="trash-record-meta"><span><i class="fas fa-trash"></i> Deleted ${formatDate(record.deleted_at)}</span><span><i class="fas fa-user"></i> By ${escapeHtml(record.deleted_by_name)}</span><span><i class="fas fa-clock"></i> Created ${formatDate(record.created_at)}</span></div>
-                    <div class="trash-record-actions">
-                        <button class="trash-action restore" data-action="restore" data-type="${record.type}" data-id="${record.uuid}"><i class="fas fa-rotate-left"></i><span>Restore</span></button>
-                        <button class="trash-action permanent" data-action="delete" data-type="${record.type}" data-id="${record.uuid}"><i class="fas fa-trash"></i><span>Delete permanently</span></button>
-                    </div>
+                    <header class="trash-record-header">
+                        <div class="trash-record-main">
+                            <span class="trash-record-icon"><i class="fas fa-${typeIcons[record.type] || 'file'}"></i></span>
+                            <div class="trash-record-copy">
+                                <span class="trash-type">${typeLabels[record.type] || escapeHtml(record.type)}</span>
+                                <h3>${escapeHtml(record.name)}</h3>
+                                <p>${escapeHtml(summary.description)}</p>
+                            </div>
+                        </div>
+                        <span class="trash-deleted-at"><i class="fas fa-trash"></i><span><small>Deleted</small><strong>${formatDate(record.deleted_at)}</strong></span></span>
+                    </header>
+                    <div class="trash-record-details" aria-label="Record details">${summary.items.filter(Boolean).join('')}</div>
+                    <footer class="trash-record-footer">
+                        <div class="trash-record-meta">
+                            <span><i class="fas fa-user"></i><span>Deleted by <strong>${escapeHtml(record.deleted_by_name)}</strong></span></span>
+                            <span><i class="fas fa-clock"></i><span>Created <strong>${formatDate(record.created_at)}</strong></span></span>
+                        </div>
+                        <div class="trash-record-actions">
+                            <button class="trash-action restore" data-action="restore" data-type="${record.type}" data-id="${record.uuid}"><i class="fas fa-rotate-left"></i><span>Restore</span></button>
+                            <button class="trash-action permanent" data-action="delete" data-type="${record.type}" data-id="${record.uuid}" aria-label="Delete ${escapeHtml(record.name)} permanently"><i class="fas fa-trash"></i><span>Delete permanently</span></button>
+                        </div>
+                    </footer>
                 </article>`;
             }).join('');
             if (offset > 0) root.insertAdjacentHTML('beforeend', markup);
             else root.innerHTML = markup;
             offset += records.length;
+            if (clearButton) clearButton.disabled = false;
             count.textContent = `${offset} ${offset === 1 ? 'record' : 'records'} loaded`;
             hasMore = records.length === pageSize;
             pagerState(hasMore ? '' : 'end');
@@ -158,6 +170,34 @@
             const data = await response.json();
             window.showToast(data.detail || `Could not ${restoring ? 'restore' : 'delete'} this record.`, 'error');
             await load(true);
+        }
+    });
+
+    clearButton?.addEventListener('click', async () => {
+        const confirmed = await window.appConfirm({
+            title: 'Clear all Trash?',
+            message: 'Every deleted product, order, customer, and cashier will be permanently removed. This cannot be undone.',
+            confirmLabel: 'Clear trash permanently',
+            tone: 'danger',
+            requirePassword: true
+        });
+        if (!confirmed) return;
+        clearButton.disabled = true;
+        clearButton.innerHTML = '<span class="ui-spinner"></span><span>Clearing…</span>';
+        try {
+            const response = await fetch('/api/v1/trash', {method: 'DELETE'});
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.detail || 'Trash could not be cleared.');
+            }
+            window.showToast('Trash cleared permanently.', 'success');
+            await load(true);
+        } catch (error) {
+            window.showToast(error.message || 'Trash could not be cleared.', 'error');
+        } finally {
+            clearButton.disabled = false;
+            clearButton.innerHTML = '<i class="fas fa-trash"></i><span>Clear trash</span>';
+            window.refreshIcons?.();
         }
     });
 

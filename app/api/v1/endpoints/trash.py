@@ -227,3 +227,35 @@ async def permanently_delete(
         raise HTTPException(
             status_code=409, detail="Delete related records from Trash first."
         ) from None
+
+
+@router.delete("", status_code=status.HTTP_204_NO_CONTENT)
+async def clear_trash(
+    admin=Depends(elevated_admin),
+    items: ItemRepository = Depends(get_item_repository),
+    customers: CustomerRepository = Depends(get_customer_repository),
+    orders: OrderRepository = Depends(get_order_repository),
+    attendants: AttendantRepository = Depends(get_attendant_repository),
+) -> None:
+    """Permanently remove every currently deleted record in one transaction."""
+    deleted_orders = await orders.list_deleted()
+    deleted_items = await items.list_deleted()
+    deleted_customers = await customers.list_deleted()
+    deleted_cashiers = await attendants.list_deleted_cashiers()
+    session = items.session
+    try:
+        # Delete dependants first; SQLAlchemy then resolves remaining FK ordering.
+        for record in [
+            *deleted_orders,
+            *deleted_items,
+            *deleted_customers,
+            *deleted_cashiers,
+        ]:
+            await session.delete(record)
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Some deleted records are still referenced by active data. Delete those related records first.",
+        ) from None

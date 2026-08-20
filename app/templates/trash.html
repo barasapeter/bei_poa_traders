@@ -16,7 +16,7 @@
         <header class="top-bar trash-header">
             <div class="top-bar-left">
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation"></button>
-                <h1>Trash</h1>
+                <div><span class="trash-eyebrow">Administration</span><h1>Trash</h1><p>Review and recover deleted business records.</p></div>
             </div>
             <span class="trash-security"><i class="fas fa-lock"></i><span><strong>Elevated access</strong><small>Password protected</small></span></span>
         </header>
@@ -29,8 +29,8 @@
 
         <section class="trash-panel">
             <div class="trash-panel-head">
-                <div><h2>Deleted records</h2><p>Most recently deleted records appear first.</p></div>
-                <div class="trash-legend"><span><i class="fas fa-rotate-left"></i> Restore</span><span><i class="fas fa-trash"></i> Permanent</span></div>
+                <div><h2>Deleted records</h2><p>Newest deletions appear first.</p></div>
+                <button id="clearTrash" class="clear-trash" type="button"><i class="fas fa-trash"></i><span>Clear trash</span></button>
             </div>
             <div id="trashList" class="trash-list" aria-live="polite" aria-busy="true">
                 <div class="trash-state loading"><span class="trash-state-icon"><span class="ui-spinner"></span></span><strong>Loading Trash</strong><p>Retrieving protected records…</p></div>
