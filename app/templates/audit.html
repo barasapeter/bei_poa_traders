@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bei Poa Traders · Audit trail</title>
+    <link rel="stylesheet" href="/static/styles/app_ui.css" />
+    <link rel="stylesheet" href="/static/styles/audit.css" />
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="/static/scripts/lucide_icons.js" defer></script>
+</head>
+<body>
+<div class="page-wrapper">
+    {% include "_app_sidebar.html" %}
+    <main class="main audit-page">
+        <header class="top-bar audit-header">
+            <div class="top-bar-left"><button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation"></button><div><span>Administration</span><h1>Audit trail</h1><p>A permanent history of activity across your business.</p></div></div>
+            <div class="audit-header-actions"><span class="audit-live"><i class="fas fa-shield"></i> Admin view</span><button id="auditPrint" class="audit-print" type="button"><i class="fas fa-file-pdf"></i><span>Print PDF</span></button></div>
+        </header>
+        <section class="audit-metrics" aria-label="Audit summary">
+            <article><span class="audit-metric-icon"><i class="fas fa-clock-rotate-left"></i></span><div><small>Visible activity</small><strong id="auditMetricTotal">—</strong></div></article>
+            <article><span class="audit-metric-icon people"><i class="fas fa-users"></i></span><div><small>Team members</small><strong id="auditMetricActors">—</strong></div></article>
+            <article><span class="audit-metric-icon records"><i class="fas fa-layer-group"></i></span><div><small>Record types</small><strong id="auditMetricEntities">—</strong></div></article>
+        </section>
+        <section class="audit-controls" aria-label="Audit filters">
+            <div class="audit-filter-main"><label class="audit-search"><i class="fas fa-search"></i><input id="auditSearch" type="search" placeholder="Search people, records, or actions" /></label><select id="auditEntity" aria-label="Filter by record type"><option value="">All record types</option><option value="order">Orders</option><option value="customer">Customers</option><option value="product">Products</option><option value="cashier">Cashiers</option><option value="business">Business</option><option value="session">Security</option><option value="trash">Trash</option></select></div>
+            <div class="audit-range"><span class="audit-range-label"><i class="fas fa-calendar-days"></i> Date range</span><label><small>From</small><input id="auditFrom" type="datetime-local" /></label><span class="range-arrow">→</span><label><small>To</small><input id="auditTo" type="datetime-local" /></label></div>
+            <div class="audit-presets"><button data-range="today" type="button">Today</button><button data-range="7" type="button">7 days</button><button data-range="30" type="button">30 days</button><button id="auditClear" type="button">All time</button><button id="auditRefresh" class="icon-button" type="button" aria-label="Refresh audit trail"><i class="fas fa-rotate"></i></button></div>
+        </section>
+        <section class="audit-surface">
+            <div class="audit-surface-head"><div><h2>Business activity</h2><p id="auditCount">Loading events…</p></div><span><i class="fas fa-lock"></i> Immutable history</span></div>
+            <div id="auditList" class="audit-list" aria-live="polite" aria-busy="true"><div class="audit-state"><span class="ui-spinner"></span><strong>Loading audit trail</strong></div></div>
+            <button id="auditMore" class="audit-more" type="button" hidden>Load more activity</button>
+        </section>
+    </main>
+</div>
+<script src="/static/scripts/dashboard.js"></script>
+<script src="/static/scripts/audit.js"></script>
+</body>
+</html>

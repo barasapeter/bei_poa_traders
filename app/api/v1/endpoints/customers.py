@@ -4,10 +4,12 @@ from fastapi import APIRouter, Depends, Query, Request, status
 
 from app.api.v1.dependencies.services import (
     get_attendant_service,
+    get_audit_service,
     get_customer_service,
 )
 from app.schemas.customer import CustomerCreate, CustomerRead, CustomerUpdate
 from app.services.attendant_service import AttendantService
+from app.services.audit_service import AuditService
 from app.services.customer_service import CustomerService
 
 router = APIRouter()
@@ -25,8 +27,11 @@ async def create_customer(
     payload: CustomerCreate,
     attendant=Depends(authenticated_attendant),
     service: CustomerService = Depends(get_customer_service),
+    audit: AuditService = Depends(get_audit_service),
 ) -> CustomerRead:
-    return await service.create_customer(payload, attendant=attendant)
+    customer = await service.create_customer(payload, attendant=attendant)
+    await audit.record(actor=attendant, business_uuid=customer.business_id, action="customer.created", entity_type="customer", entity_uuid=customer.uuid, entity_name=customer.name, description=f"Created customer {customer.name}", details={"id_number": customer.id_number, "location": customer.location})
+    return customer
 
 
 @router.get("", response_model=list[CustomerRead])
@@ -57,8 +62,11 @@ async def update_customer(
     payload: CustomerUpdate,
     attendant=Depends(authenticated_attendant),
     service: CustomerService = Depends(get_customer_service),
+    audit: AuditService = Depends(get_audit_service),
 ) -> CustomerRead:
-    return await service.update_customer(customer_id, payload, attendant=attendant)
+    customer = await service.update_customer(customer_id, payload, attendant=attendant)
+    await audit.record(actor=attendant, business_uuid=customer.business_id, action="customer.updated", entity_type="customer", entity_uuid=customer.uuid, entity_name=customer.name, description=f"Updated customer {customer.name}", details={"changed_fields": list(payload.model_dump(exclude_unset=True))})
+    return customer
 
 
 @router.delete("/{customer_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -68,6 +76,9 @@ async def delete_customer(
     attendant=Depends(authenticated_attendant),
     attendant_service: AttendantService = Depends(get_attendant_service),
     service: CustomerService = Depends(get_customer_service),
+    audit: AuditService = Depends(get_audit_service),
 ) -> None:
     attendant_service.require_elevated_session(request=request)
+    customer = await service.get_customer(customer_id, attendant=attendant)
     await service.delete_customer(customer_id, attendant=attendant)
+    await audit.record(actor=attendant, business_uuid=customer.business_id, action="customer.deleted", entity_type="customer", entity_uuid=customer.uuid, entity_name=customer.name, description=f"Moved customer {customer.name} to Trash")

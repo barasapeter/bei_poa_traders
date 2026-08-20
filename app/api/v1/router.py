@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
     attendants,
+    audit,
     auth,
     cashiers,
     customers,
@@ -22,3 +23,4 @@ router.include_router(items.router, prefix="/items", tags=["items"])
 router.include_router(orders.router, prefix="/orders", tags=["orders"])
 router.include_router(auth.router, prefix="/auth", tags=["auth"])
 router.include_router(trash.router, prefix="/trash", tags=["trash"])
+router.include_router(audit.router, prefix="/audit", tags=["audit"])

@@ -2,10 +2,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
-from app.api.v1.dependencies.services import get_attendant_service
+from app.api.v1.dependencies.services import get_attendant_service, get_audit_service
 from app.models.attendant import AttendantRole
 from app.schemas.attendant import AttendantCreate, AttendantRead, AttendantUpdate
 from app.services.attendant_service import AttendantService
+from app.services.audit_service import AuditService
 
 router = APIRouter()
 
@@ -23,7 +24,9 @@ async def create_attendant(
     payload: AttendantCreate,
     request: Request,
     service: AttendantService = Depends(get_attendant_service),
+    audit: AuditService = Depends(get_audit_service),
 ) -> AttendantRead:
+    administrator = None
     if payload.role == AttendantRole.CASHIER:
         administrator = await service.get_authenticated_attendant(request=request)
         _require_admin(administrator)
@@ -33,7 +36,12 @@ async def create_attendant(
     elif await service.has_administrator():
         administrator = await service.get_authenticated_attendant(request=request)
         _require_admin(administrator)
-    return await service.create_attendant(payload)
+    created = await service.create_attendant(payload)
+    if administrator is not None:
+        business_uuid = await audit.primary_business_uuid(administrator)
+        if business_uuid:
+            await audit.record(actor=administrator, business_uuid=business_uuid, action="cashier.created", entity_type="cashier", entity_uuid=created.uuid, entity_name=created.name, description=f"Created cashier account for {created.name}", details={"role": created.role.value})
+    return created
 
 
 @router.get("", response_model=list[AttendantRead])
@@ -66,6 +74,7 @@ async def update_attendant(
     payload: AttendantUpdate,
     request: Request,
     service: AttendantService = Depends(get_attendant_service),
+    audit: AuditService = Depends(get_audit_service),
 ) -> AttendantRead:
     attendant = await service.get_session_attendant(request=request)
     if attendant is None:
@@ -103,7 +112,11 @@ async def update_attendant(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Change the temporary password to activate your account.",
             )
-    return await service.update_attendant(attendant_id, payload)
+    updated = await service.update_attendant(attendant_id, payload)
+    business_uuid = await audit.primary_business_uuid(attendant)
+    if business_uuid:
+        await audit.record(actor=attendant, business_uuid=business_uuid, action="profile.updated", entity_type="cashier" if updated.role == AttendantRole.CASHIER else "administrator", entity_uuid=updated.uuid, entity_name=updated.name, description=f"Updated profile for {updated.name}", details={"changed_fields": list(payload.model_dump(exclude_unset=True))})
+    return updated
 
 
 @router.delete("/{attendant_id}", status_code=status.HTTP_204_NO_CONTENT)

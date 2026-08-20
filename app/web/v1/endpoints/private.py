@@ -1,19 +1,23 @@
+from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import RedirectResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import templates
 from app.api.v1.dependencies.services import (
     get_attendant_service,
+    get_audit_service,
     get_customer_service,
     get_dashboard_service,
     get_order_service,
     get_shop_service,
 )
 from app.models.attendant import AttendantRole
+from app.core.timezone import now_eat
 from app.services.attendant_service import AttendantService
+from app.services.audit_service import AuditService
 from app.services.customer_service import CustomerService
 from app.services.dashboard_service import DashboardService
 from app.services.order_service import OrderService
@@ -359,10 +363,83 @@ async def cashiers_create(
 
 @router.get("/logout")
 async def logout(
-    request: Request, service: AttendantService = Depends(get_attendant_service)
+    request: Request,
+    service: AttendantService = Depends(get_attendant_service),
+    audit: AuditService = Depends(get_audit_service),
 ):
+    attendant = await service.get_session_attendant(request=request)
+    if attendant is not None:
+        business_uuid = await audit.primary_business_uuid(attendant)
+        if business_uuid:
+            await audit.record(
+                actor=attendant,
+                business_uuid=business_uuid,
+                action="session.logout",
+                entity_type="session",
+                entity_uuid=attendant.uuid,
+                entity_name=attendant.name,
+                description=f"{attendant.name} signed out",
+            )
     service.logout_attendant(request=request)
     return templates.TemplateResponse(
         request=request,
         name="login.html",
+    )
+
+
+@router.get("/audit")
+async def audit_trail(
+    request: Request, service: AttendantService = Depends(get_attendant_service)
+):
+    attendant = await ensure_login(request=request, service=service)
+    if attendant is None:
+        return RedirectResponse(url="/")
+    if attendant.role != AttendantRole.ADMIN:
+        return RedirectResponse(url="/dashboard", status_code=403)
+    return templates.TemplateResponse(
+        request=request,
+        name="audit.html",
+        context={"role": attendant.role.value, "attendant": attendant},
+    )
+
+
+@router.get("/audit/print")
+async def print_audit_trail(
+    request: Request,
+    date_from: datetime | None = Query(default=None),
+    date_to: datetime | None = Query(default=None),
+    entity_type: str | None = Query(default=None),
+    search: str | None = Query(default=None),
+    service: AttendantService = Depends(get_attendant_service),
+    audit: AuditService = Depends(get_audit_service),
+):
+    attendant = await ensure_login(request=request, service=service)
+    if attendant is None:
+        return RedirectResponse(url="/")
+    if attendant.role != AttendantRole.ADMIN:
+        return RedirectResponse(url="/dashboard", status_code=403)
+    events = await audit.list_events(
+        actor=attendant,
+        limit=5000,
+        offset=0,
+        action=None,
+        entity_type=entity_type,
+        actor_uuid=None,
+        search=search,
+        date_from=date_from,
+        date_to=date_to,
+    )
+    shops = await audit.shop_service.list_shops(attendant=attendant)
+    return templates.TemplateResponse(
+        request=request,
+        name="audit_print.html",
+        context={
+            "events": events,
+            "business": shops[0] if shops else None,
+            "date_from": date_from,
+            "date_to": date_to,
+            "generated_at": now_eat(),
+            "entity_type": entity_type,
+            "search": search,
+        },
     )

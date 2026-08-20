@@ -9,13 +9,14 @@ from app.api.v1.dependencies.repositories import (
     get_item_repository,
     get_order_repository,
 )
-from app.api.v1.dependencies.services import get_attendant_service
+from app.api.v1.dependencies.services import get_attendant_service, get_audit_service
 from app.models.attendant import AttendantRole
 from app.repositories.attendant_repository import AttendantRepository
 from app.repositories.customer_repository import CustomerRepository
 from app.repositories.item_repository import ItemRepository
 from app.repositories.order_repository import OrderRepository
 from app.services.attendant_service import AttendantService
+from app.services.audit_service import AuditService
 
 router = APIRouter()
 
@@ -155,6 +156,16 @@ async def _deleted_record(
     raise HTTPException(status_code=404, detail="Trash item not found.")
 
 
+async def _record_business_uuid(record_type: str, record, audit: AuditService, admin):
+    if record_type == "product":
+        return record.shop_uuid
+    if record_type == "customer":
+        return record.business_id
+    if record_type == "order":
+        return record.customer.business_id
+    return await audit.primary_business_uuid(admin)
+
+
 @router.post(
     "/{record_type}/{record_id}/restore", status_code=status.HTTP_204_NO_CONTENT
 )
@@ -166,12 +177,15 @@ async def restore_record(
     customers: CustomerRepository = Depends(get_customer_repository),
     orders: OrderRepository = Depends(get_order_repository),
     attendants: AttendantRepository = Depends(get_attendant_repository),
+    audit: AuditService = Depends(get_audit_service),
 ) -> None:
     repository, record = await _deleted_record(
         record_type, record_id, items, customers, orders, attendants
     )
     if record is None:
         raise HTTPException(status_code=404, detail="Trash item not found.")
+    business_uuid = await _record_business_uuid(record_type, record, audit, admin)
+    entity_name = getattr(record, "name", f"Order {str(record.uuid)[:8].upper()}")
 
     if record_type == "product":
         existing = await items.get_by_shop_and_name(
@@ -203,6 +217,8 @@ async def restore_record(
     record.properties.pop("deleted_by", None)
     record.properties["restored_by"] = str(admin.uuid)
     await repository.session.commit()
+    if business_uuid:
+        await audit.record(actor=admin, business_uuid=business_uuid, action=f"{record_type}.restored", entity_type=record_type, entity_uuid=record.uuid, entity_name=entity_name, description=f"Restored {entity_name} from Trash")
 
 
 @router.delete("/{record_type}/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -214,12 +230,15 @@ async def permanently_delete(
     customers: CustomerRepository = Depends(get_customer_repository),
     orders: OrderRepository = Depends(get_order_repository),
     attendants: AttendantRepository = Depends(get_attendant_repository),
+    audit: AuditService = Depends(get_audit_service),
 ) -> None:
     repository, record = await _deleted_record(
         record_type, record_id, items, customers, orders, attendants
     )
     if record is None:
         raise HTTPException(status_code=404, detail="Trash item not found.")
+    business_uuid = await _record_business_uuid(record_type, record, audit, admin)
+    entity_name = getattr(record, "name", f"Order {str(record.uuid)[:8].upper()}")
     try:
         await repository.permanently_delete(record)
     except IntegrityError:
@@ -227,6 +246,8 @@ async def permanently_delete(
         raise HTTPException(
             status_code=409, detail="Delete related records from Trash first."
         ) from None
+    if business_uuid:
+        await audit.record(actor=admin, business_uuid=business_uuid, action=f"{record_type}.permanently_deleted", entity_type=record_type, entity_uuid=record_id, entity_name=entity_name, description=f"Permanently deleted {entity_name}")
 
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)
@@ -236,6 +257,7 @@ async def clear_trash(
     customers: CustomerRepository = Depends(get_customer_repository),
     orders: OrderRepository = Depends(get_order_repository),
     attendants: AttendantRepository = Depends(get_attendant_repository),
+    audit: AuditService = Depends(get_audit_service),
 ) -> None:
     """Permanently remove every currently deleted record in one transaction."""
     deleted_orders = await orders.list_deleted()
@@ -259,3 +281,7 @@ async def clear_trash(
             status_code=409,
             detail="Some deleted records are still referenced by active data. Delete those related records first.",
         ) from None
+    business_uuid = await audit.primary_business_uuid(admin)
+    if business_uuid:
+        total = len(deleted_orders) + len(deleted_items) + len(deleted_customers) + len(deleted_cashiers)
+        await audit.record(actor=admin, business_uuid=business_uuid, action="trash.cleared", entity_type="trash", entity_uuid=None, entity_name="Trash", description=f"Permanently cleared {total} records from Trash", details={"record_count": total})
